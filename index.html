@@ -1,0 +1,1753 @@
+<!doctype html>
+<!--
+  INDUS HOUSE — single-page website
+  ---------------------------------------------------------------
+  Stack: HTML + CSS + Locomotive Scroll v5 (smooth scroll)
+  Palette: warm ivory, burgundy and copper.
+
+  BEFORE LAUNCH — the address (128 Madison Avenue, New York), phone number (+1 212 555 0147) and opening hours are SAMPLES:
+    replace them with the real ones (Visit section; the phone number also appears in the Reserve section, twice).
+    Still to fill in: [Email address], [Google Maps embed], and the social links.
+    Set the "Order Online" links (href="#") to your ordering page.
+
+  The dining artwork and generation prompts are in assets/img/dining/.
+
+  CAESURA (brand heading font) — it is a licensed Black Foundry typeface.
+    If you own a web licence, copy Caesura-Bold.woff2 into assets/fonts/.
+    Until then the page uses DM Serif Display as a stand-in.
+
+  RESERVATIONS — the form is front-end only. Connect it to your booking
+    provider (e.g. SevenRooms, OpenTable) or a form service (e.g. Formspree).
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Indus House — Contemporary Indian Dining</title>
+  <meta name="description" content="Indus House: contemporary Indian dining. Tandoor-fired classics, chicken dum biryani, goat sukka, butter chicken and house-made desserts.">
+  <meta name="theme-color" content="#F8F5F3">
+  <link rel="icon" type="image/png" href="assets/logo-emblem.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/locomotive-scroll@5.1.2/dist/locomotive-scroll.css">
+  <style>
+    :root {
+      --color-burgundy:#761628;
+      --color-brown:#884827;
+      --color-paper:#fdf5ed;
+      --color-tint:#f5e4d6;
+      --font-display:'Caesura', 'DM Serif Display', Georgia, serif;
+      --font-sans:Arial, Helvetica, sans-serif;
+    }
+    *, *::before, *::after { box-sizing:border-box; border:0 solid; }
+    body,h1,h2,h3,p,ul { margin:0; padding:0; }
+    body { background:var(--color-paper); color:var(--color-burgundy); font:1rem/1.5 var(--font-sans); }
+    h1,h2,h3 { font-weight:400; }
+    ul { list-style:none; }
+    a { color:inherit; text-decoration:none; }
+    img,svg { display:block; }
+    button,input,textarea,select { font:inherit; color:inherit; background:none; padding:0; }
+    button { cursor:pointer; }
+    .hidden,[hidden] { display:none!important; }
+    .absolute { position:absolute; }
+    html { scroll-padding-top:var(--hdr); }
+    [data-header] { position:fixed; inset:0 0 auto; z-index:50; background:var(--color-paper); transition:box-shadow .3s; }
+    [data-header].is-scrolled { box-shadow:0 3px 18px #57201112; }
+    .hdr-actions { display:flex; align-items:center; gap:.75rem; }
+    [data-menu-btn] { padding:.55rem 1.25rem; border:1px solid #76162855; border-radius:2rem; }
+    #mobile-menu nav { display:grid; padding:1rem 1.5rem; font:1.6rem/1.8 var(--font-display); max-height:calc(100svh - 84px); overflow:auto; }
+    @media(min-width:1024px) { [data-menu-btn], #mobile-menu { display:none; } }
+    @font-face {
+      font-family:Caesura;
+      src:local('Caesura Bold'),local('Caesura-Bold'),url('assets/fonts/Caesura-Bold.woff2') format('woff2');
+      font-display:swap;
+    }
+    /* Subtle brand-tinted grain for a tactile finish */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 100;
+      opacity: .05;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    .nav-link { position: relative; }
+    .nav-link::after {
+      content: ""; position: absolute; left: 0; bottom: -6px;
+      height: 1px; width: 0; background: currentColor;
+      transition: width .5s cubic-bezier(.16,1,.3,1);
+    }
+    .nav-link:hover::after, .nav-link.is-active::after { width: 100%; }
+
+    [data-header].is-scrolled {
+      background: rgba(253, 245, 237, .96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(112, 40, 51, .12);
+    }
+
+    /* Scroll reveal (only when JS runs, so content is never hidden without it) */
+    .js .reveal {
+      opacity: 0;
+      transform: translate3d(0, 32px, 0);
+      transition: opacity 1s cubic-bezier(.16,1,.3,1), transform 1.2s cubic-bezier(.16,1,.3,1);
+      transition-delay: var(--d, 0ms);
+    }
+    .js .reveal.is-in, .js .hero-copy { opacity: 1; transform: none; }
+
+    :focus-visible { outline: 2px solid var(--color-brown); outline-offset: 4px; }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      .js .reveal { opacity: 1; transform: none; transition: none; }
+    }
+  </style>
+
+  <style>
+    /* Scale the artwork with the page, including short laptop windows. */
+    :root {
+      --u: 1vw;
+      --hdr: calc(clamp(3.5rem, calc(var(--u) * 4.4), 5rem) + 1.75rem);
+      --px: max(1.5rem, calc(var(--u) * 6.4));
+    }
+
+    /* ---- Header ---- */
+    .site-hdr { display:flex; align-items:center; justify-content:space-between; gap:1.5rem; padding:.75rem 1.25rem; }
+    .site-logo { height:3.75rem; width:auto; }
+    .site-nav { display:none; }
+    .hdr-cta { display:none; }
+
+    /* ---- Hero (mobile first) ---- */
+    .hero { position:relative; overflow:hidden; background:var(--color-paper); padding-top:var(--hdr); }
+    .hero-copy { position:relative; z-index:5; padding:2.25rem 1.5rem 2rem; }
+    .hero-eyebrow { font-family:var(--font-sans); font-size:.72rem; font-weight:600; letter-spacing:.28em; text-transform:uppercase; color:var(--color-brown); }
+    .hero-h1 { margin-top:1.25rem; font-family:var(--font-display); font-size:clamp(2.5rem, 11.5vw, 3.8rem); line-height:1.06; letter-spacing:-.01em; }
+    .hero-h1 .l1 { display:block; color:var(--color-brown); }
+    .hero-h1 .l2 { display:block; color:var(--color-burgundy); }
+    .hero-lead { margin-top:1.25rem; max-width:32rem; font-size:1.1rem; line-height:1.6; color:var(--color-burgundy); text-wrap:balance; }
+    .hero-cta { margin-top:1.75rem; display:flex; flex-wrap:wrap; gap:.9rem; }
+    .hero-btn { display:inline-flex; align-items:center; justify-content:center; gap:.75rem; height:3.5rem; padding:0 1.75rem; border-radius:999px;
+      font-size:1.05rem; font-weight:600; white-space:nowrap; transition:background .35s ease, color .35s ease, transform .35s ease; }
+    .hero-btn svg { width:1.5rem; height:1.5rem; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+    .hero-btn--solid { background:var(--color-burgundy); color:var(--color-paper); }
+    .hero-btn--solid:hover { background:var(--color-brown); transform:translateY(-2px); }
+    .hero-btn--line { border:1.5px solid var(--color-burgundy); color:var(--color-burgundy); }
+    .hero-btn--line:hover { background:var(--color-burgundy); color:var(--color-paper); }
+    .hero-features { margin-top:2.25rem; display:grid; grid-template-columns:repeat(3,1fr); max-width:30rem; text-align:center; }
+    .hero-features li { display:flex; flex-direction:column; align-items:center; gap:.65rem; padding:0 .5rem; font-size:.95rem; line-height:1.3; color:var(--color-burgundy); }
+    .hero-btn .delivery-icon { width:1.84em; height:auto; }
+    .hero-btn--solid svg:last-child { width:1.2em; height:auto; }
+    .hero-btn .booking-icon { width:1.53em; height:auto; stroke-width:2.8; }
+    .hero-features li + li { border-left:1px solid rgb(112 40 51 / .25); }
+    .hero-features svg { width:2.75rem; height:auto; fill:none; stroke:var(--color-burgundy); stroke-width:2.8; stroke-linecap:round; stroke-linejoin:round; }
+
+    .hero-art { position:relative; z-index:1; height:min(82vw, 27rem); }
+    .hero-photo { position:absolute; inset:0; z-index:1; overflow:hidden; border-radius:0 3rem 0 0; clip-path:url(#hero-curve); }
+    .hero-leaf { display:none; }
+    .hero-img { width:100%; height:100%; object-fit:cover; object-position:60% center; display:block; }
+    .hero-halo { display:block; position:absolute; inset:0; width:100%; height:100%; z-index:0; }
+    /* ---- Hero (desktop: the sample's composition) ---- */
+    @media (min-width:1024px) {
+      .site-hdr { display:grid; grid-template-columns:1fr auto 1fr; padding:.875rem calc(var(--u) * 4.3) .875rem var(--px); }
+      .site-logo { height:clamp(3.5rem, calc(var(--u) * 4.4), 5rem); }
+      .site-nav { display:flex; align-items:center; gap:calc(var(--u) * 3.1); transform:translateX(calc((var(--u) * 4.3 - var(--px)) / 2)); font-size:clamp(.95rem, calc(var(--u) * 1.15), 1.25rem); color:var(--color-burgundy); }
+      .site-nav .nav-link { padding:.4rem 0; }
+      .site-nav .nav-link::after { bottom:-.35rem; }
+      .site-nav .nav-link.is-active::after { width:100%; height:3px; background:var(--color-burgundy); }
+      .hdr-actions { gap:calc(var(--u) * 1.4); justify-self:end; }
+      .hdr-cta { display:inline-flex; align-items:center; height:clamp(2.75rem, calc(var(--u) * 3.5), 3.75rem); padding:0 calc(var(--u) * 2.2);
+        border-radius:999px; background:var(--color-burgundy); color:var(--color-paper); font-size:clamp(.95rem, calc(var(--u) * 1.2), 1.3rem); font-weight:600;
+        transition:background .35s ease, transform .35s ease; }
+      .hdr-cta:hover { background:var(--color-brown); transform:translateY(-2px); }
+
+      .hero { height:max(37rem, 56.3vw); padding-top:0; }
+      .hero-copy { position:absolute; left:0; top:var(--hdr); bottom:0; width:56%; padding:0 0 calc(var(--u) * 1.5) var(--px);
+        display:flex; flex-direction:column; justify-content:center; }
+      .hero-eyebrow { font-size:clamp(.7rem, calc(var(--u) * .95), 1.05rem); }
+      .hero-h1 { margin-top:calc(var(--u) * 1.8); font-size:clamp(2.5rem, calc(var(--u) * 4.7), 6.2rem); line-height:1.08; }
+      .hero-lead { margin-top:calc(var(--u) * 1.9); max-width:max(24rem, calc(var(--u) * 35)); font-size:clamp(1.05rem, calc(var(--u) * 1.42), 1.7rem); }
+      .hero-cta { margin-top:calc(var(--u) * 2.4); gap:calc(var(--u) * 1.2); }
+      .hero-btn { height:clamp(3.25rem, calc(var(--u) * 4.4), 5rem); padding:0 calc(var(--u) * 2.3); gap:calc(var(--u) * .8);
+        font-size:clamp(1rem, calc(var(--u) * 1.3), 1.45rem); }
+      .hero-btn svg { width:clamp(1.4rem, calc(var(--u) * 1.8), 2rem); height:clamp(1.4rem, calc(var(--u) * 1.8), 2rem); }
+      .hero-features { margin-top:calc(var(--u) * 2.9); max-width:none; width:calc(var(--u) * 36.6); }
+      .hero-features li { gap:calc(var(--u) * .5); padding:0 calc(var(--u) * .6); font-size:clamp(.9rem, calc(var(--u) * 1.1), 1.2rem); }
+      .hero-features svg { width:clamp(2.5rem,3.15vw,4rem); }
+
+      .hero-art { position:absolute; right:0; top:var(--hdr); bottom:0; width:61.7%; height:auto; }
+      .hero-photo { border-radius:0; }
+      .hero-leaf { display:block; position:absolute; pointer-events:none; }
+      .hero-leaf--tl { z-index:2; left:0; top:calc(var(--hdr) + var(--u) * .3); width:calc(var(--u) * 6); height:auto; }
+      .hero-leaf--br { z-index:5; right:0; bottom:1vw; width:calc(var(--u) * 7.8); height:auto; }
+
+    }
+  </style>
+
+  <style>
+    /* ===== About section =============================================== */
+    .about { position:relative; overflow:hidden; background:var(--color-paper); padding:5.5rem 0 8rem; }
+    .about-inner { padding-inline:1.5rem; }
+    .about-top { display:grid; gap:2.25rem; align-items:end; }
+    .about-eyebrow { font-family:var(--font-sans); font-size:.85rem; font-weight:600; letter-spacing:.3em; text-transform:uppercase; color:var(--color-burgundy); }
+    .about-h2 { margin-top:1.25rem; font-family:var(--font-display); font-size:clamp(2.7rem, 10.5vw, 4rem); line-height:1.04; letter-spacing:-.01em; }
+    .about-h2 .l1 { display:block; color:var(--color-burgundy); }
+    .about-h2 .l2 { display:block; color:var(--color-brown); }
+    .about-lead { margin-top:1.5rem; max-width:34rem; font-size:1.15rem; line-height:1.65; color:var(--color-burgundy); text-wrap:pretty; }
+    .about-art { margin-inline:-1.5rem; }
+    .about-art img { display:block; width:100%; height:auto;
+      -webkit-mask-image:linear-gradient(90deg, transparent 0, #000 14%); mask-image:linear-gradient(90deg, transparent 0, #000 14%); }
+    .about-cards { margin-top:2.5rem; display:grid; grid-template-columns:1fr; gap:1.1rem; list-style:none; padding:0; }
+    .about-card { display:flex; flex-direction:column; align-items:center; gap:.75rem; padding:1.5rem 1rem; text-align:center;
+      border-radius:1.5rem; background:#fff9f39c; border:1px solid #fff7ef;
+      box-shadow:0 12px 34px -24px rgb(112 40 51 / .2); color:var(--color-burgundy); font-size:1.15rem; line-height:1.3;
+      transition:transform .5s cubic-bezier(.16,1,.3,1), box-shadow .5s ease; }
+    .about-card:hover { transform:translateY(-6px); box-shadow:0 26px 48px -22px rgb(112 40 51 / .45); }
+    .about-card svg { width:2.6rem; height:2.6rem; fill:none; stroke:var(--color-brown); stroke-width:2.15; stroke-linecap:round; stroke-linejoin:round; }
+    @media (min-width:640px) { .about-cards { grid-template-columns:repeat(3, 1fr); } .about-card { padding:2rem 1rem; } }
+
+    @media (min-width:1024px) {
+      .about { padding:4vw 0 4vw; }
+      .about-copy { padding-bottom:2.6vw; }
+      .about-art { margin-inline:0; }
+      .about-top { gap:0; }
+    }
+  </style>
+
+  <style>
+    /* ===== Menu section ================================================= */
+    .menu { position:relative; overflow:hidden; background:linear-gradient(#fbf0e7,#fdf4ed); padding:5rem 0 7.5rem; }
+    .menu-inner { position:relative; z-index:2; max-width:96rem; margin-inline:auto; padding-inline:1.5rem; }
+    .menu-head { text-align:center; }
+    .menu-eyebrow { display:flex; align-items:center; justify-content:center; gap:1.25rem; font-family:var(--font-sans); font-size:.8rem; font-weight:600; letter-spacing:.34em; text-transform:uppercase; color:var(--color-burgundy); }
+    .menu-eyebrow::before, .menu-eyebrow::after { content:""; width:clamp(2.5rem, 7vw, 6rem); height:1px; background:rgb(112 40 51 / .35); }
+    .menu-h2 { margin-top:1rem; font-family:var(--font-display); font-size:clamp(2.2rem, 8.6vw, 3.4rem); line-height:1.08; color:var(--color-burgundy); }
+    .menu-h2 em { color:var(--color-brown); font-style:italic; }
+    .menu-sub { margin:1rem auto 0; max-width:36rem; font-size:1.05rem; line-height:1.55; color:var(--color-burgundy); text-wrap:balance; }
+
+    .menu-tabs { margin:2rem -1.5rem 0; padding:.35rem 1.5rem; display:flex; gap:.65rem; overflow-x:auto; scrollbar-width:none; scroll-snap-type:x proximity; }
+    .menu-tabs::-webkit-scrollbar { display:none; }
+    .menu-tab { flex:none; display:inline-flex; align-items:center; gap:.6rem; height:3rem; padding:0 1.15rem; scroll-snap-align:center;
+      border-radius:999px; border:1px solid rgb(132 82 47 / .22); background:transparent; color:#421c14;
+      font-size:.95rem; font-weight:500; white-space:nowrap; transition:background .35s ease, color .35s ease, transform .35s ease, border-color .35s ease; }
+    .menu-tab svg { flex-shrink:0; width:auto; height:1.5rem; fill:none; stroke:#741b13; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .menu-tab.is-active svg { stroke:currentColor; }
+    .menu-tab:hover { background:#fff; transform:translateY(-1px); }
+    .menu-tab.is-active { background:var(--color-burgundy); border-color:var(--color-burgundy); color:var(--color-paper); }
+
+    .menu-grid { margin-top:2.25rem; display:grid; grid-template-columns:1fr; gap:1.25rem; }
+    .menu-card { display:flex; flex-direction:column; overflow:hidden; border:1px solid #fff8f1; border-radius:max(1.1rem,1.45vw); background:linear-gradient(120deg,#f9ebe0,#fff6ef);
+      box-shadow:0 18px 40px -26px rgb(112 40 51 / .45); transition:transform .5s cubic-bezier(.16,1,.3,1), box-shadow .5s ease; }
+    .menu-card:hover { transform:translateY(-6px); box-shadow:0 28px 50px -24px rgb(112 40 51 / .5); }
+    .menu-card[hidden] { display:none; }
+    @media (prefers-reduced-motion:no-preference) {
+      .menu-card.is-entering { animation:cardIn .6s cubic-bezier(.16,1,.3,1) both; animation-delay:calc(var(--i, 0) * 70ms); }
+    }
+    @keyframes cardIn { from { opacity:0; transform:translateY(18px) scale(.98); } to { opacity:1; transform:none; } }
+    .menu-media { position:relative; aspect-ratio:2.5; overflow:hidden; background:var(--color-tint); }
+    .menu-media img { display:block; width:100%; height:100%; object-fit:cover; transition:transform 1.2s cubic-bezier(.16,1,.3,1); }
+    .menu-card:hover .menu-media img { transform:scale(1.05); }
+    .menu-badge { position:absolute; top:.75rem; right:.75rem; padding:.38rem .85rem; border-radius:999px; background:var(--color-burgundy); color:var(--color-paper); font-size:.72rem; font-weight:600; }
+    .menu-body { display:flex; flex-direction:column; flex:1; padding:1.1rem 1.25rem 1.25rem; }
+    .menu-name { font-family:var(--font-display); font-size:1.6rem; line-height:1.1; color:var(--color-burgundy); }
+    .menu-desc { margin-top:.5rem; max-width:21rem; font-size:.95rem; line-height:1.5; color:var(--color-burgundy); opacity:.85; }
+    .menu-foot { margin-top:auto; padding-top:.9rem; display:flex; align-items:center; justify-content:space-between; }
+    .menu-price { font-size:1.2rem; font-weight:700; color:var(--color-burgundy); }
+    .menu-add { display:inline-flex; align-items:center; justify-content:center; width:2.6rem; height:2.6rem; border-radius:999px; border:1.5px solid var(--color-burgundy);
+      color:var(--color-burgundy); transition:background .3s ease, color .3s ease, transform .3s ease; }
+    .menu-add svg { width:56%; height:56%; stroke-width:2.1; }
+    .menu-add:hover { background:var(--color-burgundy); color:var(--color-paper); transform:scale(1.08); }
+    .menu-add:active { transform:scale(.94); }
+    .menu-empty { margin:2.25rem auto 0; max-width:30rem; text-align:center; font-family:var(--font-display); font-size:1.5rem; line-height:1.35; color:var(--color-burgundy); }
+    .menu-empty[hidden] { display:none; }
+    .menu-cta { margin-top:2.75rem; display:flex; justify-content:center; }
+    .menu-cta a { display:inline-flex; align-items:center; gap:.8rem; height:3.5rem; padding:0 2.2rem; border-radius:999px; background:var(--color-burgundy); color:var(--color-paper);
+      font-size:1.05rem; font-weight:600; transition:background .35s ease, transform .35s ease; }
+    .menu-cta a:hover { background:var(--color-brown); transform:translateY(-2px); }
+
+    .menu-leaf { display:none; }
+
+    .toast { position:fixed; left:50%; bottom:1.5rem; z-index:90; transform:translate(-50%, 1rem); opacity:0; pointer-events:none;
+      padding:.85rem 1.4rem; border-radius:999px; background:var(--color-burgundy); color:var(--color-paper); font-size:.95rem; font-weight:500;
+      box-shadow:0 14px 34px -12px rgb(112 40 51 / .6); transition:opacity .35s ease, transform .35s ease; }
+    .toast.is-on { opacity:1; transform:translate(-50%, 0); }
+
+    @media (min-width:640px) { .menu-grid { grid-template-columns:repeat(2, 1fr); } }
+    @media (min-width:1024px) {
+      .menu { padding:2.2vw 0 3vw; }
+      .menu-inner { padding-inline:var(--px); }
+      .menu-eyebrow { font-size:clamp(.8rem, .9vw, 1rem); }
+      .menu-h2 { font-size:clamp(3rem, 4.4vw, 5.2rem); }
+      .menu-sub { font-size:clamp(1.05rem, 1.25vw, 1.45rem); max-width:none; }
+      .menu-tabs { margin-inline:0; padding:0; justify-content:center; flex-wrap:wrap; overflow:visible; margin-top:clamp(1.75rem, 2.4vw, 3rem); gap:clamp(.6rem, .8vw, 1rem); }
+      .menu-tab { height:clamp(3rem, 3.4vw, 4rem); padding:0 clamp(1.1rem, 1.6vw, 2rem); font-size:clamp(.95rem, 1.1vw, 1.25rem); gap:.65rem; }
+      .menu-grid { grid-template-columns:repeat(3, 1fr); gap:clamp(1.25rem, 2vw, 2.75rem); margin-top:clamp(2rem, 2.8vw, 3.5rem); align-items:stretch; }
+      .menu-media { aspect-ratio:var(--ar, 2.5); }
+      .menu-body { padding:clamp(1.1rem, 1.5vw, 1.8rem) clamp(1.25rem, 1.7vw, 2.1rem) clamp(1.25rem, 1.6vw, 2rem); }
+      .menu-name { font-size:clamp(1.6rem, 2vw, 2.4rem); }
+      .menu-desc { font-size:clamp(.95rem, 1.02vw, 1.2rem); max-width:none; }
+      .menu-price { font-size:clamp(1.2rem, 1.4vw, 1.7rem); }
+      .menu-add { width:clamp(2.6rem, 3vw, 3.5rem); height:clamp(2.6rem, 3vw, 3.5rem); }
+      .menu-cta a { height:clamp(3.5rem, 4vw, 4.75rem); padding:0 clamp(2.2rem, 3vw, 3.6rem); font-size:clamp(1.05rem, 1.25vw, 1.45rem); }
+      .menu-leaf { display:block; position:absolute; z-index:1; pointer-events:none; height:auto; }
+      .menu-leaf--l { left:0; top:4vw; width:13vw; }
+      .menu-leaf--r { right:0; bottom:0; width:17vw; }
+    }
+  </style>
+
+  <style>
+    /* ===== The craft section ============================================ */
+    .craft { position:relative; overflow:hidden; color:var(--color-paper);
+      background:#631d27; padding:4.5rem 0 0; }
+    .craft-copy { position:relative; z-index:2; padding-inline:1.5rem; }
+    .craft-eyebrow { font-family:var(--font-sans); font-size:.8rem; font-weight:600; letter-spacing:.3em; text-transform:uppercase; color:#EBD8CB; }
+    .craft-h2 { margin-top:1.1rem; font-family:var(--font-display); font-size:clamp(2.5rem, 10.5vw, 3.8rem); line-height:1.08; letter-spacing:-.01em; color:var(--color-paper); }
+    .craft-h2 em { display:block; font-style:italic; color:#E6D2C4; }
+    .craft-lead { margin-top:1.5rem; max-width:34rem; font-size:1.1rem; line-height:1.65; color:rgb(248 245 243 / .9); }
+    .craft-cols { margin-top:2.25rem; display:grid; gap:1.75rem; }
+    .craft-col { border-top:1px solid rgb(214 165 125 / .45); padding-top:1.25rem; }
+    .craft-col svg { display:block; width:auto; height:3.6rem; fill:none; color:#f1ba74; stroke:currentColor; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; }
+    .craft-col h3 { margin-top:.9rem; font-family:var(--font-display); font-size:1.75rem; line-height:1.1; color:var(--color-paper); }
+    .craft-col p { margin-top:.45rem; max-width:20rem; font-size:1rem; line-height:1.5; color:rgb(248 245 243 / .84); }
+    .craft-btn { margin-top:2.5rem; display:inline-flex; align-items:center; gap:.9rem; height:3.6rem; padding:0 2rem; border-radius:999px;
+      background:var(--color-paper); color:var(--color-burgundy); font-family:var(--font-display); font-size:1.25rem; transition:transform .35s ease, background .35s ease; }
+    .craft-btn:hover { transform:translateY(-2px); background:#fff; }
+    .craft-art { position:relative; z-index:1; width:min(100%, 34rem); margin:2.75rem 0 0 auto; aspect-ratio:836 / 941; }
+    .craft-media { position:absolute; inset:0; width:100%; height:100%; }
+
+    .craft-media img { display:block; width:100%; height:100%; object-fit:cover; object-position:center; }
+
+    @media (min-width:640px) and (width < 1024px) {
+      .craft-copy { padding-inline:2.5rem; }
+      .craft-cols { grid-template-columns:repeat(3, 1fr); gap:1.5rem; }
+      .craft-col p { font-size:.95rem; }
+      .craft-art { margin-right:0; }
+    }
+
+    @media (min-width:1024px) {
+      .craft { padding:calc(var(--u) * 4.8) 0 calc(var(--u) * 5.9); }
+      .craft-copy { width:50%; padding-inline:var(--px) 0; }
+      .craft-eyebrow { font-size:clamp(.78rem, calc(var(--u) * 1.1), 1.2rem); }
+      .craft-h2 { margin-top:calc(var(--u) * 1.8); font-size:clamp(2.6rem, calc(var(--u) * 4.7), 6.5rem); line-height:1.1; }
+      .craft-lead { margin-top:calc(var(--u) * 1.9); max-width:calc(var(--u) * 41); font-size:clamp(1.02rem, calc(var(--u) * 1.32), 1.7rem); line-height:1.43; }
+      .craft-cols { margin-top:calc(var(--u) * 2.7); grid-template-columns:repeat(3, calc(var(--u) * 13.1)); gap:0; width:calc(var(--u) * 39.3); }
+      .craft-col { position:relative; border-top:0; padding:calc(var(--u) * 1.2) calc(var(--u) * 1.4) calc(var(--u) * .4) calc(var(--u) * 1.8); }
+      .craft-col:first-child { padding-left:calc(var(--u) * .4); }
+      .craft-col::before { content:""; position:absolute; top:0; left:calc(var(--u) * 1.8); right:calc(var(--u) * 1.4); height:1px; background:rgb(214 165 125 / .45); }
+      .craft-col:first-child::before { left:calc(var(--u) * .4); }
+      .craft-col + .craft-col { border-left:1px solid rgb(248 245 243 / .16); }
+      .craft-col h3 { margin-top:calc(var(--u) * 1.1); font-size:clamp(1.5rem, calc(var(--u) * 2.1), 2.7rem); }
+      .craft-col p { margin-top:calc(var(--u) * .7); font-size:clamp(.92rem, calc(var(--u) * 1.15), 1.4rem); line-height:1.4; }
+      .craft-btn { margin-top:calc(var(--u) * 3.9); height:clamp(3.4rem, calc(var(--u) * 4.4), 5.4rem); padding:0 calc(var(--u) * 3.4);
+        font-size:clamp(1.15rem, calc(var(--u) * 1.7), 2.1rem); gap:calc(var(--u) * 1.2); }
+      .craft-art { position:absolute; top:0; right:0; bottom:0; width:50%; margin:0; aspect-ratio:auto; }
+    }
+  </style>
+
+  <style>
+    /* ===== Reserve section ============================================== */
+    .rsv { --gold:#D8AC74; --cream:#F1E4D6; --line:#A47048; position:relative; overflow:hidden; color:var(--cream);
+      background:radial-gradient(55% 80% at 6% 100%, rgb(96 36 24 / .2), transparent 70%), linear-gradient(100deg, #3F1513 0%, #35100F 45%, #200A0B 100%);
+      padding:4.5rem 0 4rem; }
+    .rsv-mandala { display:none; }
+    .rsv-stage { position:relative; display:flex; flex-direction:column; }
+    .rsv-copy { position:relative; z-index:2; padding-inline:1.5rem; }
+    .rsv-eyebrow { font-family:var(--font-sans); font-size:.8rem; font-weight:600; letter-spacing:.3em; text-transform:uppercase; color:var(--gold); }
+    .rsv-h2 { margin-top:1rem; font-family:var(--font-display); font-size:clamp(3rem, 15vw, 4.6rem); line-height:1.04; letter-spacing:-.01em; color:#EEDFCD; }
+    .rsv-h2 em { font-style:italic; color:#C5A17B; }
+    .rsv-lead { margin-top:1.25rem; max-width:20rem; font-size:1.1rem; line-height:1.5; color:rgb(241 228 214 / .9); }
+    .rsv-phone { margin-top:1.75rem; display:inline-flex; align-items:center; gap:.8rem; height:3.4rem; padding:0 1.6rem; border-radius:999px;
+      border:1px solid rgb(216 172 116 / .7); color:var(--gold); font-size:1.15rem; transition:background .35s ease, color .35s ease; }
+    .rsv-phone:hover { background:var(--gold); color:#2A0D0E; }
+
+    .rsv-photo { position:relative; z-index:1; margin:1.25rem 0 0; aspect-ratio:1 / .92; overflow:hidden;
+      -webkit-mask-image:linear-gradient(to bottom, transparent 0, #000 16%, #000 82%, transparent 100%); mask-image:linear-gradient(to bottom, transparent 0, #000 16%, #000 82%, transparent 100%); }
+    .rsv-photo img { display:block; width:100%; height:100%; object-fit:cover; object-position:50% 62%; }
+
+    .rsv-divider { display:flex; align-items:center; gap:1rem; padding-inline:1.5rem; margin:.5rem 0 2.25rem; }
+    .rsv-divider::before, .rsv-divider::after { content:""; flex:1; height:1px; background:linear-gradient(90deg, transparent, rgb(216 172 116 / .6)); }
+    .rsv-divider::after { transform:scaleX(-1); }
+    .rsv-orn { flex:none; width:2.4rem; height:auto; }
+
+    .rsv-form { position:relative; z-index:2; padding-inline:1.5rem; display:grid; grid-template-columns:1fr; gap:1.75rem 2.4rem; }
+    .rsv-field { position:relative; min-width:0; }
+    .rsv-field label { display:block; font-family:var(--font-sans); font-size:.76rem; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:var(--cream); }
+    .rsv-field .req { color:var(--gold); }
+    .rsv-field input, .rsv-field select, .rsv-field textarea { display:block; width:100%; margin-top:.35rem; padding:.55rem 0; background:transparent; border:0; border-bottom:1px solid var(--line); border-radius:0;
+      color:var(--cream); font-family:var(--font-display); font-size:1.25rem; line-height:1.3; outline:none; transition:border-color .3s ease; appearance:none; -webkit-appearance:none; color-scheme:dark; }
+    .rsv-field textarea { resize:vertical; min-height:2.9rem; }
+    .rsv-field input:focus, .rsv-field select:focus, .rsv-field textarea:focus { border-bottom-color:var(--gold); }
+    .rsv-field input:user-invalid, .rsv-field select:user-invalid { border-bottom-color:#E58E7B; }
+    .rsv-field input[type="date"]:invalid { font-style:italic; color:rgb(241 228 214 / .72); }
+    .rsv-field input::-webkit-calendar-picker-indicator { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
+    .rsv-field select option { background:#2A0E10; color:var(--cream); }
+    .rsv-field--ico input, .rsv-field--ico select { padding-right:2rem; }
+    .rsv-ico { position:absolute; right:0; bottom:.8rem; width:1.4rem; height:1.4rem; fill:none; stroke:var(--cream); stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; pointer-events:none; }
+    .rsv-actions { display:flex; flex-direction:column; align-items:flex-start; gap:1rem; padding-top:.5rem; }
+    .rsv-btn { display:inline-flex; align-items:center; gap:1rem; height:3.6rem; padding:0 2.1rem; border-radius:999px; background:#F2E6D8; color:#3A1318;
+      font-family:var(--font-display); font-size:1.3rem; transition:transform .35s ease, background .35s ease; }
+    .rsv-btn:hover { transform:translateY(-2px); background:#fff; }
+    .rsv-status { min-height:1.4rem; font-size:.95rem; color:var(--gold); }
+
+    @media (min-width:480px) {
+      .rsv-form { grid-template-columns:1fr 1fr; }
+      .rsv-field--wide, .rsv-actions { grid-column:1 / -1; }
+    }
+    @media (min-width:640px) { .rsv-copy, .rsv-form, .rsv-divider { padding-inline:2.5rem; } .rsv-photo { aspect-ratio:1 / .62; } .rsv-photo img { object-position:50% 58%; } }
+
+    @media (min-width:1024px) {
+      .rsv { padding:0; }
+      .rsv-stage { display:block; margin-inline:auto; }
+      .rsv-copy { position:absolute; left:calc(var(--u) * 7.4); top:calc(var(--u) * 7.3); padding:0; }
+      .rsv-eyebrow { font-size:max(.78rem, calc(var(--u) * 1)); }
+      .rsv-h2 { margin-top:calc(var(--u) * 1.1); font-size:calc(var(--u) * 6.1); line-height:1.02; }
+      .rsv-lead { margin-top:calc(var(--u) * 1.5); max-width:calc(var(--u) * 20); font-size:max(1rem, calc(var(--u) * 1.32)); line-height:1.46; }
+      .rsv-phone { margin-top:calc(var(--u) * 2.2); gap:calc(var(--u) * .8); height:max(3rem, calc(var(--u) * 3.4)); padding:0 calc(var(--u) * 1.9); font-size:max(1rem, calc(var(--u) * 1.3)); }
+      .rsv-phone svg { width:calc(var(--u) * 1.3); height:calc(var(--u) * 1.3); min-width:16px; min-height:16px; }
+
+      .rsv-photo { position:absolute; left:calc(var(--u) * 24.5); top:0; width:calc(var(--u) * 33.55); height:100%; margin:0; aspect-ratio:auto;
+        -webkit-mask-image:linear-gradient(to bottom, transparent 0, #000 10%, #000 84%, transparent 100%), linear-gradient(to right, transparent 0, #000 4%);
+        -webkit-mask-composite:source-in; mask-image:linear-gradient(to bottom, transparent 0, #000 10%, #000 84%, transparent 100%), linear-gradient(to right, transparent 0, #000 4%); mask-composite:intersect; }
+      .rsv-photo img { object-position:50% 50%; }
+
+      .rsv-divider { position:absolute; z-index:2; left:calc(var(--u) * 58); top:calc(var(--u) * 6.2); width:calc(var(--u) * .2); height:calc(var(--u) * 35); display:block; padding:0; margin:0; }
+      .rsv-divider::before, .rsv-divider::after { content:""; position:absolute; left:calc(50% - .5px); width:1px; flex:none; transform:none;
+        background:linear-gradient(to bottom, transparent, rgb(216 172 116 / .75) 18%); }
+      .rsv-divider::before { top:0; height:calc(50% - var(--u) * 1.9); }
+      .rsv-divider::after { bottom:0; height:calc(50% - var(--u) * 1.9); background:linear-gradient(to top, transparent, rgb(216 172 116 / .75) 18%); }
+      .rsv-orn { position:absolute; left:50%; top:50%; width:calc(var(--u) * 2.6); transform:translate(-50%, -50%); }
+
+      .rsv-form { position:absolute; left:calc(var(--u) * 62.4); top:calc(var(--u) * 8.9); width:calc(var(--u) * 33); padding:0; gap:calc(var(--u) * 2.3) calc(var(--u) * 2.7); }
+      .rsv-field label { font-size:max(.7rem, calc(var(--u) * .82)); }
+      .rsv-field input, .rsv-field select, .rsv-field textarea { margin-top:calc(var(--u) * .3); padding:calc(var(--u) * .7) 0 calc(var(--u) * .55); font-size:max(1rem, calc(var(--u) * 1.4)); }
+      .rsv-field textarea { min-height:calc(var(--u) * 3.6); }
+      .rsv-field--ico input, .rsv-field--ico select { padding-right:calc(var(--u) * 2.4); }
+      .rsv-ico { width:max(1.1rem, calc(var(--u) * 1.4)); height:max(1.1rem, calc(var(--u) * 1.4)); bottom:calc(var(--u) * .95); }
+      .rsv-actions { flex-direction:row; align-items:center; gap:calc(var(--u) * 1.6); padding-top:calc(var(--u) * .6); }
+      .rsv-btn { height:max(3.2rem, calc(var(--u) * 3.6)); padding:0 calc(var(--u) * 2.9); gap:calc(var(--u) * 1.1); font-size:max(1.05rem, calc(var(--u) * 1.42)); }
+      .rsv-btn svg { width:calc(var(--u) * 1.5); height:calc(var(--u) * 1.5); }
+      .rsv-status { font-size:max(.9rem, calc(var(--u) * 1.05)); }
+
+      .rsv-mandala { display:block; position:absolute; left:0; bottom:0; width:calc(var(--u) * 16.5); height:auto; pointer-events:none; z-index:0; }
+    }
+  </style>
+
+  <style>
+    /* ===== Footer ======================================================= */
+    .ftr { --gold:#D8AC74; --cream:#F1E4D6; position:relative; overflow:hidden; color:var(--cream);
+      background:radial-gradient(60% 70% at 85% 0%, rgb(112 40 51 / .35), transparent 70%), linear-gradient(100deg, #3F1513 0%, #35100F 45%, #200A0B 100%); }
+    .ftr-inner { max-width:90rem; margin-inline:auto; padding:4rem 1.5rem 0; }
+
+    .ftr-grid { display:grid; grid-template-columns:1fr 1fr; gap:2.75rem 1.5rem; }
+    .ftr-brand, .ftr-book { grid-column:1 / -1; }
+    .ftr-logo { display:inline-block; padding:1.1rem 1.5rem 1rem; border-radius:1.1rem; background:#F5EDE5; box-shadow:0 18px 40px -22px rgb(0 0 0 / .7); transition:transform .4s ease; }
+    .ftr-logo:hover { transform:translateY(-3px); }
+    .ftr-logo img { display:block; width:11.5rem; height:auto; }
+    .ftr-about { margin-top:1.5rem; max-width:22rem; font-size:1.02rem; line-height:1.6; color:rgb(241 228 214 / .82); }
+
+    .ftr-h { font-family:var(--font-sans); font-size:.78rem; font-weight:600; letter-spacing:.3em; text-transform:uppercase; color:var(--gold); }
+    .ftr-col ul { margin-top:1.25rem; display:grid; gap:.85rem; }
+    .ftr-col li a { display:inline-flex; align-items:center; gap:.5rem; font-size:1.05rem; color:rgb(241 228 214 / .9); transition:color .3s ease, transform .3s ease; }
+    .ftr-col li a:hover { color:var(--gold); transform:translateX(4px); }
+    .ftr-note { margin-top:1.25rem; max-width:19rem; font-size:1.02rem; line-height:1.55; color:rgb(241 228 214 / .82); }
+    .ftr-btns { margin-top:1.5rem; display:flex; flex-wrap:wrap; gap:.85rem; }
+    .ftr-btn { display:inline-flex; align-items:center; gap:.8rem; height:3.2rem; padding:0 1.6rem; border-radius:999px; font-family:var(--font-display); font-size:1.12rem; transition:transform .35s ease, background .35s ease, color .35s ease; }
+    .ftr-btn--solid { background:#F2E6D8; color:#3A1318; }
+    .ftr-btn--solid:hover { background:#fff; transform:translateY(-2px); }
+    .ftr-btn--line { border:1px solid rgb(216 172 116 / .7); color:var(--gold); }
+    .ftr-btn--line:hover { background:var(--gold); color:#2A0D0E; transform:translateY(-2px); }
+
+    .ftr-mark { margin-top:3.5rem; white-space:nowrap; text-align:center; user-select:none; font-family:var(--font-display); max-width:100%; overflow:hidden; font-size:15.5vw; line-height:.82; letter-spacing:-.01em;
+      color:rgb(216 172 116 / .1); -webkit-mask-image:linear-gradient(to bottom, #000 55%, transparent 100%); mask-image:linear-gradient(to bottom, #000 55%, transparent 100%); }
+    .ftr-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.75rem 1.5rem; padding:1.4rem 0 1.6rem; border-top:1px solid rgb(216 172 116 / .22); font-size:.85rem; letter-spacing:.02em; color:rgb(241 228 214 / .65); }
+    .ftr-top { display:inline-flex; align-items:center; gap:.6rem; color:var(--gold); transition:transform .3s ease; }
+    .ftr-top:hover { transform:translateY(-2px); }
+
+    @media (min-width:768px) {
+      .ftr-inner { padding-inline:2.5rem; }
+      .ftr-mark { font-size:min(16vw, 14.5rem); }
+      .ftr-grid { grid-template-columns:repeat(4, 1fr); gap:2.75rem 2rem; }
+      .ftr-brand { grid-column:1 / 3; }
+      .ftr-book { grid-column:1 / -1; }
+    }
+    @media (min-width:1024px) {
+      .ftr-inner { padding-top:5.5rem; }
+      .ftr-grid { grid-template-columns:1.5fr .8fr .8fr 1.3fr; gap:3rem; }
+      .ftr-brand, .ftr-book { grid-column:auto; }
+      .ftr-logo img { width:13rem; }
+      .ftr-mark { margin-top:4.5rem; font-size:min(16vw, 14.5rem); }
+    }
+  </style>
+
+  <style>
+    /* ===== Visit section ================================================ */
+    .vis { --ink:#4E1A24; position:relative; overflow:hidden; color:var(--ink);
+      background:linear-gradient(135deg, #FBF4EE 0%, #F8EBE1 55%, #F6E4D8 100%); padding:5rem 0 7rem; }
+    .vis-mandala { display:none; }
+    .vis-stage { position:relative; z-index:2; padding-inline:1.5rem; }
+    .vis-grid { display:grid; gap:3rem; }
+    .vis-eyebrow { font-family:var(--font-sans); font-size:.82rem; letter-spacing:.22em; text-transform:uppercase; color:var(--ink); }
+    .vis-eyebrow b { font-weight:800; }
+    .vis-h2 { margin-top:1.1rem; font-family:var(--font-display); font-size:clamp(3.2rem, 15vw, 4.8rem); line-height:1; letter-spacing:-.01em; color:var(--ink); }
+    .vis-h2 em { font-style:normal; color:#A96A43; }
+    .vis-sub { margin-top:1.1rem; max-width:24rem; font-size:1.1rem; line-height:1.5; color:rgb(78 26 36 / .88); }
+
+    .vis-cards { margin-top:2rem; display:grid; gap:.8rem; }
+    .vis-card { display:grid; grid-template-columns:3.1rem 1fr; gap:1.2rem; align-items:start; padding:1rem 1.15rem 1.1rem; border-radius:1.2rem;
+      background:linear-gradient(135deg, rgb(255 255 255 / .62), rgb(252 226 212 / .5)); border:1px solid rgb(255 255 255 / .85);
+      box-shadow:0 14px 30px -22px rgb(112 40 51 / .5); transition:transform .45s cubic-bezier(.16,1,.3,1), box-shadow .45s ease; }
+    .vis-card:hover { transform:translateY(-3px); box-shadow:0 22px 38px -22px rgb(112 40 51 / .55); }
+    .vis-ico { display:grid; place-items:center; width:3.1rem; height:3.1rem; border-radius:.95rem; background:linear-gradient(135deg, #EFD3C8, #F2D9C7); color:var(--ink); }
+    .vis-ico svg { width:1.5rem; height:1.5rem; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+    .vis-ico svg.is-fill { fill:currentColor; stroke:none; width:49%; height:49%; }
+    .vis-card h3 { font-family:var(--font-sans); font-size:1.3rem; font-weight:700; line-height:1.2; color:var(--ink); }
+    .vis-val { margin-top:.2rem; font-size:1.28rem; font-weight:700; line-height:1.25; color:var(--color-burgundy); }
+    .vis-sm { margin-top:.25rem; font-size:1rem; color:rgb(78 26 36 / .8); }
+    .vis-hours { margin-top:.35rem; }
+    .vis-hours li { display:flex; justify-content:space-between; gap:1rem; padding:.45rem 0; font-size:1.02rem; color:var(--ink); }
+    .vis-hours li + li { border-top:1px solid rgb(112 40 51 / .14); }
+    .vis-hours li span:last-child { color:rgb(78 26 36 / .85); }
+
+    .vis-art { position:relative; width:100%; max-width:30rem; margin-inline:auto; aspect-ratio:530 / 544; }
+    .vis-photo { position:absolute; inset:0; z-index:1; overflow:hidden; border-radius:50% 50% 8.5% 8.5% / 44% 44% 8.3% 8.3%; box-shadow:0 30px 50px -24px rgb(112 40 51 / .45); background:#E9D5C8; }
+    .vis-photo img { display:block; width:100%; height:100%; object-fit:cover; }
+    .vis-line { position:absolute; left:-2.5%; top:-1.9%; width:100%; height:100%; border:1.5px solid #C98E60; border-radius:50% 50% 8.5% 8.5% / 44% 44% 8.3% 8.3%;
+      -webkit-mask-image:linear-gradient(165deg, #000 45%, transparent 92%); mask-image:linear-gradient(165deg, #000 45%, transparent 92%); }
+    .vis-map { position:absolute; z-index:2; left:50.7%; bottom:4.8%; transform:translateX(-50%); display:inline-flex; align-items:center; gap:.7rem; height:3.2rem; padding:0 1.35rem; white-space:nowrap;
+      border-radius:999px; background:linear-gradient(180deg, #FFF8F0, #F9E9DB); color:var(--ink); font-size:.98rem; font-weight:600; box-shadow:0 14px 26px -12px rgb(60 20 25 / .55); transition:transform .35s ease, background .35s ease; }
+    .vis-map:hover { transform:translateX(-50%) translateY(-2px); background:#fff; }
+    .vis-mi { width:1.35rem; height:1.35rem; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+    .vis-pin { position:absolute; z-index:3; right:7.7%; bottom:19.5%; width:14%; aspect-ratio:1; display:grid; place-items:center; border-radius:50%; background:var(--color-burgundy);
+      border:3px solid rgb(255 255 255 / .85); box-shadow:0 14px 24px -10px rgb(60 20 25 / .65); }
+    .vis-pin svg { width:50%; height:50%; }
+    .vis-card:first-child .vis-ico { background:#efc9bd; }
+    .vis-card:nth-child(2) .vis-ico { background:#f6dcc6; }
+    .vis-map .vis-mi:first-child { width:1.55em; height:1.55em; }
+    .vis-map .vis-mi:last-child { width:1.18em; height:1.18em; }
+
+    @media (min-width:640px) { .vis-stage { padding-inline:2.5rem; } }
+    @media (min-width:1024px) {
+      .vis { padding:0; }
+      .vis-stage { margin-inline:auto; padding:0; }
+      .vis-grid { grid-template-columns:calc(var(--u) * 31) calc(var(--u) * 35); column-gap:calc(var(--u) * 6.8); gap:0 calc(var(--u) * 6.8);
+        padding:calc(var(--u) * 3.6) 0 calc(var(--u) * 4.2) calc(var(--u) * 12.9); align-items:start; }
+      .vis-eyebrow { font-size:max(.75rem, calc(var(--u) * 1.04)); }
+      .vis-h2 { margin-top:calc(var(--u) * 1.1); font-size:calc(var(--u) * 5.2); line-height:.95; }
+      .vis-sub { margin-top:calc(var(--u) * 1); max-width:none; font-size:max(1rem, calc(var(--u) * 1.3)); line-height:1.38; }
+      .vis-cards { max-width:none; margin-top:calc(var(--u) * 1.5); gap:calc(var(--u) * .7); }
+      .vis-card { grid-template-columns:calc(var(--u) * 3.1) 1fr; gap:calc(var(--u) * 2.1); padding:calc(var(--u) * .85) calc(var(--u) * 1.3) calc(var(--u) * .85); border-radius:calc(var(--u) * 1.2); }
+      .vis-ico { width:calc(var(--u) * 3.1); height:calc(var(--u) * 3.1); border-radius:calc(var(--u) * .95); }
+      .vis-ico svg { width:calc(var(--u) * 1.6); height:calc(var(--u) * 1.6); }
+      .vis-card h3 { font-size:max(1rem, calc(var(--u) * 1.36)); line-height:1.15; }
+      .vis-val { font-size:max(1rem, calc(var(--u) * 1.36)); }
+      .vis-sm { font-size:max(.85rem, calc(var(--u) * 1.06)); }
+      .vis-hours { margin-top:calc(var(--u) * .15); }
+      .vis-hours li { padding:calc(var(--u) * .28) 0; font-size:max(.85rem, calc(var(--u) * 1.06)); }
+      .vis-art { width:calc(var(--u) * 35); max-width:none; margin:0; }
+      .vis-pin { bottom:14.3%; }
+      .vis-map { gap:calc(var(--u) * .8); height:max(2.8rem, calc(var(--u) * 3.6)); padding:0 calc(var(--u) * 1.6); font-size:max(.85rem, calc(var(--u) * 1.1)); }
+      .vis-mi { width:calc(var(--u) * 1.5); height:calc(var(--u) * 1.5); min-width:1.1rem; min-height:1.1rem; }
+      .vis-mandala { display:block; position:absolute; pointer-events:none; z-index:0; height:auto; }
+      .vis-mandala--tr { top:-12vw; right:-2vw; width:23vw; }
+      .vis-mandala--bl { bottom:-11vw; left:-11vw; width:24vw; }
+    }
+  </style>
+  <style>
+    .hero-halo { background:linear-gradient(155deg,#edcdb6,transparent 35%); border-radius:42% 0 0 0; }
+    .hero-photo {
+      mask-image:linear-gradient(98deg,transparent 17%,#000 29%),linear-gradient(#000 88%,transparent);
+      mask-composite:intersect;
+    }
+    .hero-lead,.hero-features li,.about-card,.about-lead,.menu-desc,.menu-sub { color:#241e1b; }
+    .hero-lead { text-wrap:pretty; line-height:1.38; }
+    .hero-btn--solid,.hdr-cta,.menu-tab.is-active,.menu-cta a { background:linear-gradient(115deg,#701122,#861929); }
+    .about { background:linear-gradient(#fdf5ed,#fbf0e7); }
+    .about-card .ambience-icon { width:auto; stroke-width:1.95; }
+    .about-art { mix-blend-mode:multiply; }
+    .about-art img { opacity:.7; filter:saturate(.8); }
+    .menu-leaf { fill:none; stroke:#e2ae8d; stroke-width:3; }
+    .menu-media { aspect-ratio:var(--ar,2.5); border-radius:1rem; }
+    .craft::after, .rsv::before {
+      content:""; position:absolute; inset:auto 0 -1px; height:clamp(2rem,5vw,6rem);
+      background:linear-gradient(transparent,#391212); z-index:1; pointer-events:none;
+    }
+    .rsv::before { inset:0 0 auto; background:linear-gradient(#391212,transparent); z-index:0; }
+    .menu-cta svg,.craft-btn svg,.rsv-btn svg { width:1.16em; height:1.16em; }
+    .rsv-phone svg { color:var(--cream); }
+    .rsv-phone:hover svg { color:inherit; }
+    .rsv-btn { white-space:nowrap; }
+    .rsv-status:empty { display:none; }
+    .vis { background:radial-gradient(ellipse at 40% 55%,#fff9f2,#f7e7dd); }
+    .vis-h2 em { background:linear-gradient(115deg,#8d4122,#d68c59); background-clip:text; color:transparent; }
+    .ftr { background:linear-gradient(#651d27,transparent 15rem),linear-gradient(115deg,#49151a,#210a0c); }
+    .ftr-logo { background:none; padding:0; box-shadow:none; }
+    .ftr-logo img { filter:brightness(0) invert(94%) sepia(20%); }
+    .ftr-mark { line-height:1; font-size:min(15vw,14rem); }
+    @media (min-width:1024px) {
+      .hero-h1 { font-size:5.32vw; line-height:1.04; letter-spacing:-.025em; }
+      .hero-lead { font-size:1.59vw; max-width:35vw; }
+      .hero-eyebrow { font-size:1.04vw; letter-spacing:.23em; }
+      .hero-features { margin-left:-2.3vw; }
+
+      .about-inner { padding-inline:9vw; }
+      .about-top { margin-right:-9vw; grid-template-columns:52% 48%; }
+      .about-h2 { margin-top:2.4vw; font-size:6.48vw; line-height:.99; letter-spacing:-.02em; }
+      .about-eyebrow { font-size:1.65vw; color:#302721; }
+      .about-lead { margin-top:2vw; max-width:46vw; font-size:2.05vw; line-height:1.42; text-wrap:wrap; }
+      .about-cards { margin-top:.3vw; gap:2.7vw; }
+      .about-card { box-shadow:0 .6vw 2vw #9953290b; font-size:2vw; padding:1.7vw; border-radius:2.4vw; gap:.65vw; }
+      .about-card svg { width:5.15vw; height:5.15vw; }
+      .menu-inner { max-width:none; padding-inline:5.8vw; }
+      .menu-h2 { margin-top:.35vw; font-size:min(3.8vw,4.5rem); }
+      .menu-sub { margin-top:.55vw; }
+      .menu-eyebrow { font-size:clamp(.85rem,1.16vw,1.25rem); }
+      .menu-tabs { gap:.45vw; margin:1.5vw 2.7vw 0; }
+      .menu-tab:first-child { flex-grow:1.8; }
+      .menu-badge { padding:.42vw 1.15vw; font-size:max(.75rem,.87vw); }
+      .menu-name { font-size:clamp(1.42rem,1.95vw,3rem); }
+      .menu-tab { justify-content:center; padding:0 1.2vw; height:max(44px,3.8vw); font-size:max(.81rem,1.08vw); gap:.7vw; flex:1 0 auto; font-weight:600; }
+      .menu-tab svg { height:max(22px,2.15vw); }
+      .menu-grid { margin-top:2.3vw; gap:1.6vw; }
+      .menu-body { padding:.65vw 1.65vw 1.05vw; position:relative; }
+      .menu-desc { margin-top:.35vw; font-size:max(.88rem,.99vw); line-height:1.36; max-width:83%; }
+      .menu-foot { padding-top:.42vw; }
+      .menu-add { position:absolute; bottom:1.3vw; right:1.45vw; width:max(36px,2.6vw); height:max(36px,2.6vw); }
+      .menu-price { font-size:max(1.2rem,1.5vw); }
+      .menu-cta { margin-top:1.85vw; }
+      .craft { min-height:56.25vw; padding:4.4vw 0 5vw; }
+      .craft-lead { max-width:35vw; font-size:1.36vw; }
+      .craft-art { clip-path:url(#craft-frame); background:linear-gradient(#d2894b,#aa5e31,#d88947); }
+      .craft-media { clip-path:url(#craft-frame); left:.42vw; width:100%; }
+      .craft-col p { font-size:max(.85rem,1.14vw); }
+      .craft-col { padding-right:.4vw; }
+      .craft-col svg { height:max(3rem,3.85vw); }
+      .craft-h2 { font-size:5vw; line-height:.99; }
+      .rsv-stage { min-height:max(35rem,50.1vw); height:auto; padding-top:8.9vw; padding-bottom:5vw; }
+      .rsv-form { position:relative; left:auto; top:auto; margin-left:62.4vw; }
+      .rsv-field textarea { max-height:10rem; }
+      .rsv-photo img { object-position:50% 90%; }
+      .rsv-photo { left:23.5vw; width:35vw;
+        /* Retain the rim of the plate while fading the dark backdrop around the steam. */
+        mask-image:radial-gradient(ellipse 57% 26% at 50% 73%,#000 76%, transparent 97%),
+                   radial-gradient(ellipse 48% 54% at 52% 51%,#000 46%,transparent);
+        mask-composite:add;
+      }
+      .rsv-field input,.rsv-field select,.rsv-field textarea { font-family:var(--font-sans); }
+    }
+    @media(width < 1024px) {
+      .hero-copy { padding-bottom:0; }
+      .hero-features { margin-bottom:1rem; }
+      .hero-h1 { font-size:min(9.6vw,4.6rem); letter-spacing:-.035em; }
+      .hero-cta { gap:.6rem; }
+      .hero-btn { padding:0 .9rem; font-size:clamp(.83rem,3.4vw,1rem); gap:.4rem; height:3rem; }
+      .hero-btn svg { width:1.2rem; }
+      .hero-art { width:100%; height:auto; aspect-ratio:1.25; }
+      .hero-photo { clip-path:none; border-radius:0; mask-image:linear-gradient(transparent,#000 13%,#000 88%,transparent); }
+      .hero-halo { display:none; }
+      .about { padding:2rem 0 3rem; }
+      .about-top { gap:1.75rem; }
+      .about-cards { margin-top:1rem; }
+      .about-h2 { font-size:min(10.8vw,4.3rem); }
+      .menu { padding:1rem 0 4rem; }
+      .craft-art { width:100%; aspect-ratio:1.1; mask-image:linear-gradient(transparent,#000 14%); }
+      .craft-media img { object-position:50% 68%; }
+      .rsv-photo img { object-position:50% 84%; }
+      .rsv-photo { aspect-ratio:1/.98; }
+      .vis-hours li { flex-wrap:wrap; gap:.25rem; }
+      .vis-pin { bottom:23%; }
+      .vis { padding-block:4rem; }
+    }
+    @media (768px <= width < 1024px) {
+      .hero { display:grid; grid-template-columns:52% 48%; align-items:stretch; }
+      .hero-copy { padding:2rem 0 2rem 4vw; }
+      .hero-h1 { font-size:5.7vw; }
+      .hero-eyebrow { font-size:1.17vw; letter-spacing:.16em; }
+      .hero-lead { max-width:43vw; }
+      .hero-art { width:auto; margin-left:-6vw; aspect-ratio:auto; }
+      .hero-photo {
+        border-radius:45% 0 0 0;
+        mask-image:linear-gradient(90deg, transparent,#000 24%),linear-gradient(#000 88%,transparent);
+      }
+      .hero-img { object-position:55% center; }
+      .hero-features { margin:1.75rem 0 0 -1rem; }
+      .hero-features li { font-size:.86rem; }
+      .about { padding-block:4rem 2.5rem; }
+      .about-inner { padding-inline:5vw; }
+      .about-top { grid-template-columns:54% 46%; gap:0; margin-right:-5vw; }
+      .about-art { margin:0; }
+      .about-h2 { font-size:6.1vw; }
+      .about-lead { font-size:1.9vw; line-height:1.45; }
+      .about-cards { margin-top:2rem; }
+      .about-card { font-size:1rem; padding:1.25rem; }
+      .menu-h2 { font-size:5vw; }
+      .menu-tabs { gap:.42vw; margin-inline:0; padding-inline:0; }
+      .menu-tab { flex:1 0 auto; justify-content:center; padding:0 .62vw; font-size:1.62vw; gap:.55vw; }
+      .menu-tab svg { height:2.38vw; }
+      .craft-art { aspect-ratio:1.32; }
+      .craft-media img { object-position:50% 37%; }
+      .rsv { padding-top:1rem; }
+      .rsv-stage { display:grid; grid-template-columns:1fr 1fr; align-items:center; }
+      .rsv-copy { padding-right:0; }
+      .rsv-h2 { font-size:8vw; }
+      .rsv-photo { mask-image:radial-gradient(ellipse 58% 58%,#000 72%,transparent); aspect-ratio:.85; }
+      .rsv-divider,.rsv-form { grid-column:1 / -1; }
+      .vis-grid { grid-template-columns:1fr 1fr; align-items:center; gap:2rem; }
+      .vis-h2 { font-size:4rem; }
+      .vis-card { gap:.8rem; padding:.8rem; }
+      .vis-val,.vis-card h3 { font-size:1.06rem; }
+      .vis-card .vis-hours li { font-size:.95rem; }
+    }
+    @media(width < 640px) {
+      .about-cards { grid-template-columns:repeat(3,1fr); gap:.5rem; }
+      .about-card { padding:1rem .2rem; border-radius:1rem; font-size:clamp(.64rem,2.95vw,1rem); min-width:0; }
+      .about-card span { overflow-wrap:anywhere; }
+      .hero-features li { font-size:.83rem; padding:0 .2rem; }
+      .hero-eyebrow { font-size:.64rem; letter-spacing:.15em; }
+      .hero-cta a { flex:1; padding:0 .35rem; }
+      .hero-btn { font-size:clamp(.76rem,3.55vw,1rem); }
+      .hero-btn--solid svg:last-child { display:none; }
+      .vis-map { padding:0 1rem; font-size:.9rem; height:2.8rem; }
+      .vis-card { gap:.8rem; padding:.9rem; }
+      .vis-val { font-size:1.08rem; }
+    }
+
+  </style>
+  <style>
+    /* ===== Type + spacing pass =====================================
+       About follows the hero's type scale (same eyebrow, heading and body sizes).
+       Menu sits on a white background with more space between its parts. */
+    .menu { background:#fff; }
+    .menu-h2 { margin-top:1.25rem; }
+    .menu-sub { margin-top:1.25rem; }
+    .menu-tabs { margin-top:2.5rem; }
+    .menu-grid { margin-top:2.75rem; gap:1.6rem; }
+    .menu-cta { margin-top:3.25rem; }
+
+    /* Menu photos: one taller frame for every card so each dish shows in full. */
+    .menu-media { aspect-ratio:1.6; }
+    .menu-media img { object-position:center; }
+
+    @media (width < 1024px) {
+      .menu { padding:3.5rem 0 5rem; }
+      .about-eyebrow { font-size:.8rem; }
+      .about-h2 { font-size:min(9.6vw,4.6rem); }
+      .about-lead { font-size:1.1rem; }
+    }
+    @media (768px <= width < 1024px) {
+      .about-eyebrow { font-size:.75rem; letter-spacing:.2em; }
+      .about-h2 { font-size:5.7vw; }
+      .about-lead { font-size:1.1rem; line-height:1.4; }
+    }
+    @media (min-width:1024px) {
+      .menu-media { aspect-ratio:1.7; }
+      .about-eyebrow { font-size:1.04vw; letter-spacing:.23em; }
+      .about-h2 { margin-top:1.6vw; font-size:5.32vw; line-height:1.04; letter-spacing:-.025em; }
+      .about-lead { margin-top:1.6vw; max-width:40vw; font-size:1.59vw; line-height:1.38; }
+      .about-card { font-size:1.59vw; }
+
+      .menu { padding:6vw 0 6.5vw; }
+      .menu-h2 { margin-top:1.4vw; }
+      .menu-sub { margin-top:1.1vw; }
+      .menu-tabs { margin:3vw 2.7vw 0; gap:.7vw; }
+      .menu-grid { margin-top:3.6vw; gap:2.4vw; }
+      .menu-body { padding:1.2vw 1.9vw 1.5vw; }
+      .menu-desc { margin-top:.6vw; }
+      .menu-foot { padding-top:.9vw; }
+      .menu-add { bottom:1.6vw; right:1.9vw; }
+      .menu-cta { margin-top:3.6vw; }
+      .menu-leaf--l { top:7vw; }
+    }
+
+    /* ===== Slightly smaller type: Craft, Reserve, Visit ==============
+       Headings about 10% smaller, intro paragraphs about 8% smaller. */
+    .craft-h2 { font-size:clamp(2.25rem, 9.5vw, 3.4rem); }
+    .rsv-h2   { font-size:clamp(2.7rem, 13.5vw, 4.15rem); }
+    .vis-h2   { font-size:clamp(2.9rem, 13.5vw, 4.3rem); }
+    .craft-lead, .rsv-lead, .vis-sub { font-size:1.02rem; }
+
+    @media (768px <= width < 1024px) {
+      .rsv-h2 { font-size:7.2vw; }
+      .vis-h2 { font-size:3.6rem; }
+    }
+    @media (min-width:1024px) {
+      .craft-h2 { font-size:4.5vw; }
+      .craft-lead { font-size:max(.87rem, 1.25vw); }
+      .rsv-h2 { font-size:calc(var(--u) * 5.5); }
+      .rsv-lead { font-size:max(.94rem, calc(var(--u) * 1.22)); }
+      .vis-h2 { font-size:calc(var(--u) * 4.7); }
+      .vis-sub { font-size:max(.94rem, calc(var(--u) * 1.2)); }
+    }
+
+
+    /* ===== Reserve: fog rising from the tandoori chicken ==============
+       A handful of soft fog puffs (assets/img/steam.webp) rise from the chicken, swell, sway and fade out.
+       They are placed on the photo itself (same object-fit: cover maths), so they stay on the chicken at every screen size.
+       Only transform and opacity are animated. Paused while the section is off-screen; hidden for reduced-motion users. */
+    .rsv-photo { container-type:size; }
+    .rsv-steam { --ox:.5; --oy:.84; --rw:max(100cqw, calc(100cqh * 2 / 3)); position:absolute; width:var(--rw); aspect-ratio:2 / 3; pointer-events:none;
+      left:calc((100cqw - var(--rw)) * var(--ox)); top:calc((100cqh - var(--rw) * 1.5) * var(--oy)); }
+    .rsv-steam i { position:absolute; display:block; left:var(--x); top:var(--y); width:var(--w); aspect-ratio:1; margin:calc(var(--w) / -2) 0 0 calc(var(--w) / -2);
+      background:url("assets/img/steam.webp") calc(var(--k) * 33.3333%) 0 / 400% 100% no-repeat;
+      mix-blend-mode:screen; opacity:0; will-change:transform, opacity; animation:rsvSteam var(--d) linear infinite; animation-delay:var(--s); }
+    @keyframes rsvSteam {
+      0% { opacity:calc(var(--o) * 0.000); transform:translate3d(calc(var(--sx) * 0.000), calc(var(--ty) * -0.000), 0) rotate(calc(var(--r) * 0.000)) scale(calc(.5 + var(--g) * 1.2 * 0.000)); }
+      2.5% { opacity:calc(var(--o) * 0.066); transform:translate3d(calc(var(--sx) * 0.023), calc(var(--ty) * -0.042), 0) rotate(calc(var(--r) * 0.025)) scale(calc(.5 + var(--g) * 1.2 * 0.043)); }
+      5% { opacity:calc(var(--o) * 0.232); transform:translate3d(calc(var(--sx) * 0.065), calc(var(--ty) * -0.084), 0) rotate(calc(var(--r) * 0.050)) scale(calc(.5 + var(--g) * 1.2 * 0.078)); }
+      7.5% { opacity:calc(var(--o) * 0.453); transform:translate3d(calc(var(--sx) * 0.119), calc(var(--ty) * -0.124), 0) rotate(calc(var(--r) * 0.075)) scale(calc(.5 + var(--g) * 1.2 * 0.111)); }
+      10% { opacity:calc(var(--o) * 0.684); transform:translate3d(calc(var(--sx) * 0.180), calc(var(--ty) * -0.164), 0) rotate(calc(var(--r) * 0.100)) scale(calc(.5 + var(--g) * 1.2 * 0.141)); }
+      12.5% { opacity:calc(var(--o) * 0.877); transform:translate3d(calc(var(--sx) * 0.242), calc(var(--ty) * -0.203), 0) rotate(calc(var(--r) * 0.125)) scale(calc(.5 + var(--g) * 1.2 * 0.171)); }
+      15% { opacity:calc(var(--o) * 0.989); transform:translate3d(calc(var(--sx) * 0.303), calc(var(--ty) * -0.241), 0) rotate(calc(var(--r) * 0.150)) scale(calc(.5 + var(--g) * 1.2 * 0.199)); }
+      17.5% { opacity:calc(var(--o) * 1.000); transform:translate3d(calc(var(--sx) * 0.359), calc(var(--ty) * -0.279), 0) rotate(calc(var(--r) * 0.175)) scale(calc(.5 + var(--g) * 1.2 * 0.227)); }
+      20% { opacity:calc(var(--o) * 1.000); transform:translate3d(calc(var(--sx) * 0.405), calc(var(--ty) * -0.316), 0) rotate(calc(var(--r) * 0.200)) scale(calc(.5 + var(--g) * 1.2 * 0.255)); }
+      22.5% { opacity:calc(var(--o) * 1.000); transform:translate3d(calc(var(--sx) * 0.440), calc(var(--ty) * -0.352), 0) rotate(calc(var(--r) * 0.225)) scale(calc(.5 + var(--g) * 1.2 * 0.281)); }
+      25% { opacity:calc(var(--o) * 1.000); transform:translate3d(calc(var(--sx) * 0.461), calc(var(--ty) * -0.387), 0) rotate(calc(var(--r) * 0.250)) scale(calc(.5 + var(--g) * 1.2 * 0.308)); }
+      27.5% { opacity:calc(var(--o) * 1.000); transform:translate3d(calc(var(--sx) * 0.465), calc(var(--ty) * -0.421), 0) rotate(calc(var(--r) * 0.275)) scale(calc(.5 + var(--g) * 1.2 * 0.334)); }
+      30% { opacity:calc(var(--o) * 1.000); transform:translate3d(calc(var(--sx) * 0.452), calc(var(--ty) * -0.455), 0) rotate(calc(var(--r) * 0.300)) scale(calc(.5 + var(--g) * 1.2 * 0.359)); }
+      32.5% { opacity:calc(var(--o) * 1.000); transform:translate3d(calc(var(--sx) * 0.421), calc(var(--ty) * -0.487), 0) rotate(calc(var(--r) * 0.325)) scale(calc(.5 + var(--g) * 1.2 * 0.385)); }
+      35% { opacity:calc(var(--o) * 1.000); transform:translate3d(calc(var(--sx) * 0.371), calc(var(--ty) * -0.519), 0) rotate(calc(var(--r) * 0.350)) scale(calc(.5 + var(--g) * 1.2 * 0.410)); }
+      37.5% { opacity:calc(var(--o) * 1.000); transform:translate3d(calc(var(--sx) * 0.305), calc(var(--ty) * -0.550), 0) rotate(calc(var(--r) * 0.375)) scale(calc(.5 + var(--g) * 1.2 * 0.434)); }
+      40% { opacity:calc(var(--o) * 1.000); transform:translate3d(calc(var(--sx) * 0.222), calc(var(--ty) * -0.580), 0) rotate(calc(var(--r) * 0.400)) scale(calc(.5 + var(--g) * 1.2 * 0.459)); }
+      42.5% { opacity:calc(var(--o) * 0.995); transform:translate3d(calc(var(--sx) * 0.127), calc(var(--ty) * -0.610), 0) rotate(calc(var(--r) * 0.425)) scale(calc(.5 + var(--g) * 1.2 * 0.483)); }
+      45% { opacity:calc(var(--o) * 0.980); transform:translate3d(calc(var(--sx) * 0.020), calc(var(--ty) * -0.638), 0) rotate(calc(var(--r) * 0.450)) scale(calc(.5 + var(--g) * 1.2 * 0.507)); }
+      47.5% { opacity:calc(var(--o) * 0.957); transform:translate3d(calc(var(--sx) * -0.094), calc(var(--ty) * -0.666), 0) rotate(calc(var(--r) * 0.475)) scale(calc(.5 + var(--g) * 1.2 * 0.531)); }
+      50% { opacity:calc(var(--o) * 0.926); transform:translate3d(calc(var(--sx) * -0.211), calc(var(--ty) * -0.692), 0) rotate(calc(var(--r) * 0.500)) scale(calc(.5 + var(--g) * 1.2 * 0.555)); }
+      52.5% { opacity:calc(var(--o) * 0.888); transform:translate3d(calc(var(--sx) * -0.328), calc(var(--ty) * -0.718), 0) rotate(calc(var(--r) * 0.525)) scale(calc(.5 + var(--g) * 1.2 * 0.578)); }
+      55% { opacity:calc(var(--o) * 0.844); transform:translate3d(calc(var(--sx) * -0.441), calc(var(--ty) * -0.743), 0) rotate(calc(var(--r) * 0.550)) scale(calc(.5 + var(--g) * 1.2 * 0.602)); }
+      57.5% { opacity:calc(var(--o) * 0.794); transform:translate3d(calc(var(--sx) * -0.546), calc(var(--ty) * -0.767), 0) rotate(calc(var(--r) * 0.575)) scale(calc(.5 + var(--g) * 1.2 * 0.625)); }
+      60% { opacity:calc(var(--o) * 0.741); transform:translate3d(calc(var(--sx) * -0.638), calc(var(--ty) * -0.789), 0) rotate(calc(var(--r) * 0.600)) scale(calc(.5 + var(--g) * 1.2 * 0.648)); }
+      62.5% { opacity:calc(var(--o) * 0.684); transform:translate3d(calc(var(--sx) * -0.713), calc(var(--ty) * -0.811), 0) rotate(calc(var(--r) * 0.625)) scale(calc(.5 + var(--g) * 1.2 * 0.671)); }
+      65% { opacity:calc(var(--o) * 0.624); transform:translate3d(calc(var(--sx) * -0.770), calc(var(--ty) * -0.832), 0) rotate(calc(var(--r) * 0.650)) scale(calc(.5 + var(--g) * 1.2 * 0.693)); }
+      67.5% { opacity:calc(var(--o) * 0.562); transform:translate3d(calc(var(--sx) * -0.805), calc(var(--ty) * -0.852), 0) rotate(calc(var(--r) * 0.675)) scale(calc(.5 + var(--g) * 1.2 * 0.716)); }
+      70% { opacity:calc(var(--o) * 0.500); transform:translate3d(calc(var(--sx) * -0.815), calc(var(--ty) * -0.871), 0) rotate(calc(var(--r) * 0.700)) scale(calc(.5 + var(--g) * 1.2 * 0.738)); }
+      72.5% { opacity:calc(var(--o) * 0.438); transform:translate3d(calc(var(--sx) * -0.801), calc(var(--ty) * -0.889), 0) rotate(calc(var(--r) * 0.725)) scale(calc(.5 + var(--g) * 1.2 * 0.761)); }
+      75% { opacity:calc(var(--o) * 0.376); transform:translate3d(calc(var(--sx) * -0.761), calc(var(--ty) * -0.905), 0) rotate(calc(var(--r) * 0.750)) scale(calc(.5 + var(--g) * 1.2 * 0.783)); }
+      77.5% { opacity:calc(var(--o) * 0.316); transform:translate3d(calc(var(--sx) * -0.695), calc(var(--ty) * -0.921), 0) rotate(calc(var(--r) * 0.775)) scale(calc(.5 + var(--g) * 1.2 * 0.805)); }
+      80% { opacity:calc(var(--o) * 0.259); transform:translate3d(calc(var(--sx) * -0.605), calc(var(--ty) * -0.935), 0) rotate(calc(var(--r) * 0.800)) scale(calc(.5 + var(--g) * 1.2 * 0.827)); }
+      82.5% { opacity:calc(var(--o) * 0.206); transform:translate3d(calc(var(--sx) * -0.494), calc(var(--ty) * -0.948), 0) rotate(calc(var(--r) * 0.825)) scale(calc(.5 + var(--g) * 1.2 * 0.849)); }
+      85% { opacity:calc(var(--o) * 0.156); transform:translate3d(calc(var(--sx) * -0.363), calc(var(--ty) * -0.960), 0) rotate(calc(var(--r) * 0.850)) scale(calc(.5 + var(--g) * 1.2 * 0.871)); }
+      87.5% { opacity:calc(var(--o) * 0.112); transform:translate3d(calc(var(--sx) * -0.217), calc(var(--ty) * -0.971), 0) rotate(calc(var(--r) * 0.875)) scale(calc(.5 + var(--g) * 1.2 * 0.893)); }
+      90% { opacity:calc(var(--o) * 0.074); transform:translate3d(calc(var(--sx) * -0.059), calc(var(--ty) * -0.980), 0) rotate(calc(var(--r) * 0.900)) scale(calc(.5 + var(--g) * 1.2 * 0.914)); }
+      92.5% { opacity:calc(var(--o) * 0.043); transform:translate3d(calc(var(--sx) * 0.105), calc(var(--ty) * -0.988), 0) rotate(calc(var(--r) * 0.925)) scale(calc(.5 + var(--g) * 1.2 * 0.936)); }
+      95% { opacity:calc(var(--o) * 0.020); transform:translate3d(calc(var(--sx) * 0.271), calc(var(--ty) * -0.994), 0) rotate(calc(var(--r) * 0.950)) scale(calc(.5 + var(--g) * 1.2 * 0.957)); }
+      97.5% { opacity:calc(var(--o) * 0.005); transform:translate3d(calc(var(--sx) * 0.434), calc(var(--ty) * -0.998), 0) rotate(calc(var(--r) * 0.975)) scale(calc(.5 + var(--g) * 1.2 * 0.979)); }
+      100% { opacity:calc(var(--o) * 0.000); transform:translate3d(calc(var(--sx) * 0.588), calc(var(--ty) * -1.000), 0) rotate(calc(var(--r) * 1.000)) scale(calc(.5 + var(--g) * 1.2 * 1.000)); }
+    }
+    .rsv-steam.is-paused i { animation-play-state:paused; }
+    @media (width < 640px) { .rsv-steam i:nth-child(n+6) { display:none; } }
+    @media (min-width:1024px) { .rsv-steam { --oy:.9; } }
+    @media (prefers-reduced-motion:reduce) { .rsv-steam i { animation:none; will-change:auto; } }
+    /* Reserve: realistic smoke. A WebGL canvas (built by the script below) is laid over the same photo box as the puffs;
+       once it is running the CSS puffs step aside. Without WebGL nothing here applies and the puffs stay. */
+    .vis-val a { color:inherit; text-decoration:none; }
+    .vis-val a:hover { text-decoration:underline; text-underline-offset:.2em; }
+    .rsv-fx { position:absolute; left:8%; top:0; width:84%; height:70.667%; display:block; pointer-events:none; mix-blend-mode:screen; opacity:0; transition:opacity 1.4s ease; }
+    .rsv-fx.is-on { opacity:1; }
+    .rsv-steam.is-gl i { display:none; }
+    @media (prefers-reduced-motion:reduce) { .rsv-fx { transition:none; } }
+  </style>
+</head>
+
+<body>
+  <!-- Shared line art uses the surrounding section's stroke and colour. -->
+  <svg width="0" height="0" class="absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <g id="icon-cloche">
+        <rect x="2" y="32" width="44" height="5" rx="1.4"/>
+        <path d="M5 32a19 22 0 0 1 38 0M11 24q1-5 6-8"/>
+      </g>
+      <g id="icon-sprout">
+        <path d="M21 44V32C20 16 29 7 44 5c0 16-6 27-23 29ZM21 37C8 36 4 26 4 14c10 2 17 9 17 20M21 34q4-10 13-18M21 36l-10-12"/>
+      </g>
+      <g id="icon-guests">
+        <ellipse cx="24" cy="12" rx="8" ry="9"/>
+        <path d="M10 37v-4q0-10 14-10t14 10v4M13 7a6.5 7 0 0 0 1.5 13M3 35v-3q0-8 8-8M35 7a6.5 7 0 0 1-1.5 13M45 35v-3q0-8-8-8"/>
+      </g>
+    </defs>
+  </svg>
+
+  <!-- ============ HEADER ============ -->
+  <header data-header>
+    <div class="site-hdr">
+      <a href="#top" aria-label="Indus House, back to top">
+        <img src="assets/logo-nav.png" alt="Indus House" class="site-logo">
+      </a>
+
+      <nav aria-label="Primary" class="site-nav">
+        <a href="#top" class="nav-link is-active">Home</a>
+        <a href="#story" class="nav-link">About Us</a>
+        <a href="#signature" class="nav-link">Menu</a>
+        <a href="#experience" class="nav-link">Experience</a>
+        <a href="#visit" class="nav-link">Contact Us</a>
+      </nav>
+
+      <div class="hdr-actions">
+        <!-- Replace href="#" with your ordering link -->
+        <a href="#" class="hdr-cta">Order Online</a>
+        <button type="button" data-menu-btn aria-expanded="false" aria-controls="mobile-menu">
+          Menu
+        </button>
+      </div>
+    </div>
+
+    <div id="mobile-menu" class="hidden">
+      <nav aria-label="Mobile">
+        <a href="#top">Home</a>
+        <a href="#story">About Us</a>
+        <a href="#signature">Menu</a>
+        <a href="#experience">Experience</a>
+        <a href="#visit">Contact Us</a>
+        <a href="#">Order online</a>
+        <a href="#reserve">Book a table</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+
+    <!-- ============ HERO ============ -->
+    <section class="hero">
+      <svg width="0" height="0" class="absolute" aria-hidden="true">
+        <defs>
+          <clipPath id="hero-curve" clipPathUnits="objectBoundingBox">
+            <path d="M.43 0C.20 0 .14 .16 .14 .35Q.14 .46 0 .51V1H1V0Z"/>
+          </clipPath>
+          <clipPath id="craft-frame" clipPathUnits="objectBoundingBox">
+            <path d="M.10 0C.30 .40 -.19 .53 .14 1H1V0Z"/>
+          </clipPath>
+          <g id="leaf-g">
+            <path d="M0 0C-30 -37 -12 -66 0 -100C10 -73 32 -39 0 0Z"/>
+            <path d="M0 0Q-3 -43 0 -83" fill="none"/>
+          </g>
+          <g id="sprig" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M0 184Q34 64 130 28M20 131Q34 106 55 104M15 145Q33 140 41 141M58 78Q74 57 88 54" fill="none"/>
+            <use href="#leaf-g" transform="translate(116 34) rotate(80) scale(.77)"/>
+            <use href="#leaf-g" transform="translate(82 56) rotate(101) scale(.79)"/>
+            <use href="#leaf-g" transform="translate(58 76) rotate(8) scale(.7)"/>
+            <use href="#leaf-g" transform="translate(22 126) rotate(-2) scale(.82)"/>
+            <use href="#leaf-g" transform="translate(48 106) rotate(79) scale(.68)"/>
+            <use href="#leaf-g" transform="translate(34 141) rotate(103) scale(.59)"/>
+          </g>
+        </defs>
+      </svg>
+      <svg class="hero-leaf hero-leaf--tl" viewBox="0 0 100 125" aria-hidden="true">
+        <g stroke="#e9bd9f" stroke-width="3" fill="none">
+          <path d="M-5 24L20 22M-5 24L15 45"/>
+          <use href="#leaf-g" transform="translate(20 22) rotate(84) scale(.8  .79)"/>
+          <use href="#leaf-g" transform="translate(15 45) rotate(153) scale(.8)"/>
+        </g>
+      </svg>
+      <!-- Copy -->
+      <div class="hero-copy reveal">
+        <p class="hero-eyebrow">Authentic Flavors &nbsp;•&nbsp; Warm Ambience</p>
+
+        <h1 class="hero-h1"><span class="l1">A Memorable</span><span class="l2">Dining Experience</span></h1>
+
+        <p class="hero-lead">Savor a curated selection of signature dishes, crafted with fresh ingredients, rich flavors, and a touch of tradition.</p>
+
+        <div class="hero-cta">
+          <!-- Replace href="#" with your ordering link -->
+          <a href="#" class="hero-btn hero-btn--solid">
+            <svg class="delivery-icon" viewBox="0 0 40 36" aria-hidden="true"><g stroke="none" fill="currentColor">
+              <path d="M3 9h14a1.8 1.8 0 0 1 1.7 2.3L17 17H5.2l.9-3.1H2L2.8 12H13l.3-1H2.4Z"/>
+              <path d="M4.1 25.5Q6 18.8 12 18.8h4l-1 4h6c2.8-2.9 4.3-7.5 4.8-12.6l-3-3.8a1.6 1.6 0 0 1 1.3-2.6h6.2l.4 5.5-2.3.2c.1 5.1 2.1 8.2 5.4 11.1q-7.3-.7-9 7H16Q15 21 9.8 21q-3.6.1-5.7 4.5Z"/>
+            </g><g stroke-width="2.5"><circle cx="9.7" cy="28.1" r="4.7"/><circle cx="31.8" cy="28.1" r="4.7"/><path d="M30 5q4.3.6 2.3 4.7L29 9M10 28l4-2.5M31.8 28l-3.5-7.4"/></g></svg>
+            Order Online
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12h18M13 4.5l7.5 7.5-7.5 7.5"/></svg>
+          </a>
+          <a href="#reserve" class="hero-btn hero-btn--line">
+            <svg class="booking-icon" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="5" width="26" height="24" rx="2"/><path d="M3 12H29M10 2.5V8M22 2.5V8"/><g stroke="none" fill="currentColor"><circle cx="10" cy="17" r="1.65"/><circle cx="16" cy="17" r="1.65"/><circle cx="22" cy="17" r="1.65"/><circle cx="10" cy="23" r="1.65"/><circle cx="16" cy="23" r="1.65"/></g></svg>
+            Book a Table
+          </a>
+        </div>
+
+        <ul class="hero-features">
+          <li>
+            <svg viewBox="0 0 48 40" aria-hidden="true"><use href="#icon-cloche"/><circle cx="24" cy="5.1" r="3.3"/></svg>
+            <span>Signature<br>Dishes</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 48 40" aria-hidden="true"><path d="M21 38V25C21 14 13 9 3 4c0 18 3 25 18 26M27 38V25C27 14 35 9 45 4c0 18-3 25-18 26M3 4Q19 4 24 15Q30 4 45 4M12 13l9 12M36 13l-9 12"/></svg>
+            <span>Fresh<br>Ingredients</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 48 40" aria-hidden="true"><use href="#icon-guests"/></svg>
+            <span>Dine In /<br>Takeaway</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Photo with halo and curved edge -->
+      <div class="hero-art">
+        <div class="hero-halo" aria-hidden="true"></div>
+        <div class="hero-photo">
+          <img src="assets/img/dining/hero.jpg" alt="Indus House signature dishes: biryani, butter chicken, naan and gulab jamun" class="hero-img" width="1402" height="1122" fetchpriority="high" onerror="this.remove()">
+        </div>
+      </div>
+
+      <svg class="hero-leaf hero-leaf--br" viewBox="0 0 140 190" aria-hidden="true">
+        <g fill="#dca275" fill-opacity=".64" stroke="#995634" stroke-width="3.6">
+          <path d="M141 166Q108 105 84 74M120 129L70 120M134 161L108 159M102 102L78 94" fill="none"/>
+          <use href="#leaf-g" transform="translate(84 74) rotate(-44) scale(1.06 .94)"/>
+          <use href="#leaf-g" transform="translate(112 98) rotate(3) scale(.75)"/>
+          <use href="#leaf-g" transform="translate(78 94) rotate(-82) scale(.72)"/>
+          <use href="#leaf-g" transform="translate(98 125) rotate(-98) scale(.58)"/>
+          <use href="#leaf-g" transform="translate(108 159) rotate(-101) scale(.82)"/>
+        </g>
+      </svg>
+    </section>
+
+    <!-- ============ ABOUT ============ -->
+    <section id="story" class="about">
+      <div class="about-inner">
+        <div class="about-top">
+          <div class="about-copy reveal">
+            <p class="about-eyebrow">About Us</p>
+            <h2 class="about-h2"><span class="l1">The Indus House</span><span class="l2">Experience</span></h2>
+            <p class="about-lead">Indus House brings the spice, smoke and slow cooking of the subcontinent to a contemporary table, refined with care for a new, memorable experience.</p>
+          </div>
+          <div class="about-art reveal" style="--d:150ms">
+            <img src="assets/img/dining/about-fort.jpg" alt="Sepia illustration of a Mughal fort gateway" width="1536" height="1024" loading="lazy">
+          </div>
+        </div>
+
+        <ul class="about-cards">
+          <li class="about-card reveal" style="--d:0ms">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><use href="#icon-sprout"/></svg>
+            <span>Authentic<br>Flavours</span>
+          </li>
+          <li class="about-card reveal" style="--d:100ms">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 3v13q0 5 5 6v20a2 2 0 0 0 4 0V22q5-1 5-6V3M11.7 3v12M16.3 3v12M7 16h14M38.5 3C32 4 29 11 29 20v4q0 3 5 4v14a2.2 2.2 0 0 0 4.4 0Z"/></svg>
+            <span>Contemporary<br>Dining</span>
+          </li>
+          <li class="about-card reveal" style="--d:200ms">
+            <svg class="ambience-icon" viewBox="0 0 64 48" aria-hidden="true"><circle cx="32" cy="13" r="9"/><circle cx="13" cy="17" r="6.2"/><circle cx="51" cy="17" r="6.2"/><path d="M16 44v-4c0-9 6-14 16-14s16 5 16 14v4M2 43v-6q0-10 11-10 5 0 7.4 2.4M62 43v-6q0-10-11-10-5 0-7.4 2.4"/></svg>
+            <span>A Welcoming<br>Ambience</span>
+          </li>
+        </ul>
+      </div>
+
+    </section>
+
+    <!-- ============ MENU ============ -->
+    <section id="signature" class="menu">
+
+      <svg class="menu-leaf menu-leaf--l" viewBox="0 0 200 190" aria-hidden="true"><use href="#sprig"/></svg>
+      <svg class="menu-leaf menu-leaf--r" viewBox="0 0 260 240" aria-hidden="true">
+        <use href="#sprig" transform="translate(260 192) rotate(143) scale(1.1)"/>
+        <use href="#sprig" transform="translate(380 78) rotate(66)"/>
+      </svg>
+      <div class="menu-inner">
+        <header class="menu-head reveal">
+          <p class="menu-eyebrow">Our Menu</p>
+          <h2 class="menu-h2">Explore Our <em>Signature Dishes</em></h2>
+          <p class="menu-sub">A curated selection of our most-loved plates, from the tandoor to the dum pot.</p>
+        </header>
+
+        <div class="menu-tabs reveal" role="group" aria-label="Menu categories" style="--d:100ms">
+          <button type="button" class="menu-tab is-active" data-cat="signature" data-label="Signature" aria-pressed="true">
+            <svg viewBox="0 0 48 40" aria-hidden="true"><g transform="translate(0 3.6) scale(1 .9)"><use href="#icon-cloche"/></g><path d="M19 10c-3-3 2-4 0-6M24 8c-3-3 2-4 0-7M29 10c-3-3 2-4 0-6"/></svg>Signature
+          </button>
+          <button type="button" class="menu-tab" data-cat="starters" data-label="Starters" aria-pressed="false">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><use href="#icon-sprout"/></svg>Starters
+          </button>
+          <button type="button" class="menu-tab" data-cat="mains" data-label="Mains" aria-pressed="false">
+            <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M2 19h36Q35 31 28 34v2H12v-2Q5 31 2 19ZM5 19c.8-5 7-7 13-7s14 1 17 7M16 10c-3-3 2-4-1-6M21 12c5-4 0-6 0-9M26 11c3-2 0-3 1-5M11 21l1 2"/><circle cx="9" cy="12" r="0.6"/><circle cx="30" cy="13" r="0.7"/></svg>Mains
+          </button>
+          <button type="button" class="menu-tab" data-cat="breads" data-label="Breads" aria-pressed="false">
+            <svg viewBox="0 0 50 40" aria-hidden="true"><path d="M2 20C2 12 15 8 24 8c11 0 24 3 24 9s-9 6-16 8c-11 3-14 6-21 3-5-2-9-4-9-8ZM2 20v5c0 4 9 8 15 8 5 0 11-3 17-4 7-1 14-3 14-7v-5M11 17l3-1M18 14l3 1M27 13l3 1M35 16l3-1M29 20l2-1M20 22l-3-2"/></svg>Breads
+          </button>
+          <button type="button" class="menu-tab" data-cat="rice" data-label="Rice & Biryani" aria-pressed="false">
+            <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M1.8 19h36.4C37 26 33 31 29 33v2H11v-2C7 31 3 26 1.8 19ZM5 19q-1-4 4-5 0-5 5-5 1-3 4-2 3-5 6 0 5-1 6 4 4 0 4 4 3 1 1 4M12 15l1-1M18 11l1 1M21 16l1-1M26 12l1 1M30 16h.5"/></svg>Rice &amp; Biryani
+          </button>
+          <button type="button" class="menu-tab" data-cat="desserts" data-label="Desserts" aria-pressed="false">
+            <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M3 31h34v3q0 2-2 2H5q-2 0-2-2ZM6 31v-9q0-10 10-13M34 31v-9q0-10-10-13M6 20q3-4 7 0 3-4 7 0 3-4 7 0 4-4 7 0M20 3c-1 4-5 5-5 8q0 4 5 4t5-4c0-3-4-4-5-8ZM20 11v4M12 25v2"/></svg>Desserts
+          </button>
+          <button type="button" class="menu-tab" data-cat="beverages" data-label="Beverages" aria-pressed="false">
+            <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 9h24l-4 28H12ZM17 9l-1-6 7 2M24 9q1-5 6-2M13 14l2 6M27 14l-2 6"/><circle cx="18" cy="22" r="0.55"/><circle cx="16" cy="19" r="0.6"/></svg>Beverages
+          </button>
+        </div>
+
+        <div class="menu-grid" id="menu-grid" aria-live="polite">
+          <article class="menu-card" data-cat="signature mains" data-name="Butter Chicken" data-price="520" style="--i:0">
+            <div class="menu-media">
+              <img src="assets/img/dining/butter-chicken.jpg" alt="Butter Chicken" width="1983" height="793" loading="lazy" onerror="this.remove()">
+              <span class="menu-badge">Chef's Special</span>
+            </div>
+            <div class="menu-body">
+              <h3 class="menu-name">Butter Chicken</h3>
+              <p class="menu-desc">Tandoor-roasted chicken finished in a silky tomato, fenugreek and cream gravy.</p>
+              <div class="menu-foot">
+                <span class="menu-price">$520</span>
+                <button type="button" class="menu-add" data-add aria-label="Add Butter Chicken to your order">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
+                </button>
+              </div>
+            </div>
+          </article>
+          <article class="menu-card" data-cat="signature mains" data-name="Goat Sukka" data-price="650" style="--i:1">
+            <div class="menu-media">
+              <img src="assets/img/dining/goat-sukka.jpg" alt="Goat Sukka" width="1983" height="793" loading="lazy" onerror="this.remove()">
+              
+            </div>
+            <div class="menu-body">
+              <h3 class="menu-name">Goat Sukka</h3>
+              <p class="menu-desc">Bone-in goat, slow-roasted and tossed with black pepper, curry leaves and dry spices.</p>
+              <div class="menu-foot">
+                <span class="menu-price">$650</span>
+                <button type="button" class="menu-add" data-add aria-label="Add Goat Sukka to your order">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
+                </button>
+              </div>
+            </div>
+          </article>
+          <article class="menu-card" data-cat="signature rice" data-name="Chicken Dum Biryani" data-price="560" style="--i:2">
+            <div class="menu-media">
+              <img src="assets/img/dining/chicken-dum-biryani.jpg" alt="Chicken Dum Biryani" width="1983" height="793" loading="lazy" onerror="this.remove()">
+              
+            </div>
+            <div class="menu-body">
+              <h3 class="menu-name">Chicken Dum Biryani</h3>
+              <p class="menu-desc">Fragrant basmati layered with spiced chicken and sealed to cook in its own steam.</p>
+              <div class="menu-foot">
+                <span class="menu-price">$560</span>
+                <button type="button" class="menu-add" data-add aria-label="Add Chicken Dum Biryani to your order">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
+                </button>
+              </div>
+            </div>
+          </article>
+          <article class="menu-card" data-cat="signature breads" data-name="Garlic Naan" data-price="110" style="--i:3">
+            <div class="menu-media">
+              <img src="assets/img/dining/garlic-naan.jpg" alt="Garlic Naan" width="1983" height="793" loading="lazy" onerror="this.remove()">
+              
+            </div>
+            <div class="menu-body">
+              <h3 class="menu-name">Garlic Naan</h3>
+              <p class="menu-desc">Leavened tandoor bread brushed with garlic butter and finished with fresh coriander.</p>
+              <div class="menu-foot">
+                <span class="menu-price">$110</span>
+                <button type="button" class="menu-add" data-add aria-label="Add Garlic Naan to your order">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
+                </button>
+              </div>
+            </div>
+          </article>
+          <article class="menu-card" data-cat="signature desserts" data-name="Gulab Jamun" data-price="220" style="--i:4">
+            <div class="menu-media">
+              <img src="assets/img/dining/gulab-jamun.jpg" alt="Gulab Jamun" width="1983" height="793" loading="lazy" onerror="this.remove()">
+              
+            </div>
+            <div class="menu-body">
+              <h3 class="menu-name">Gulab Jamun</h3>
+              <p class="menu-desc">Soft milk-dough dumplings soaked in cardamom-scented syrup, served warm.</p>
+              <div class="menu-foot">
+                <span class="menu-price">$220</span>
+                <button type="button" class="menu-add" data-add aria-label="Add Gulab Jamun to your order">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
+                </button>
+              </div>
+            </div>
+          </article>
+          <article class="menu-card" data-cat="signature desserts" data-name="Rasmalai" data-price="280" style="--i:5">
+            <div class="menu-media">
+              <img src="assets/img/dining/rasmalai.jpg" alt="Rasmalai" width="1983" height="793" loading="lazy" onerror="this.remove()">
+              
+            </div>
+            <div class="menu-body">
+              <h3 class="menu-name">Rasmalai</h3>
+              <p class="menu-desc">Soft cottage-cheese discs rested in chilled saffron milk, finished with pistachio.</p>
+              <div class="menu-foot">
+                <span class="menu-price">$280</span>
+                <button type="button" class="menu-add" data-add aria-label="Add Rasmalai to your order">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <p class="menu-empty" id="menu-empty" hidden>
+          We&rsquo;re adding our <span id="menu-empty-label">starters</span> here soon. See everything on the full menu.
+        </p>
+
+        <div class="menu-cta reveal">
+          <!-- Replace href="#" with your full menu page or PDF -->
+          <a href="#">View Full Menu <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12h18M13 4.5l7.5 7.5-7.5 7.5"/></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ THE CRAFT ============ -->
+    <section id="experience" class="craft">
+      <div class="craft-copy">
+        <p class="craft-eyebrow reveal">The Craft</p>
+        <h2 class="craft-h2 reveal" style="--d:80ms">Three techniques, <em>one philosophy.</em></h2>
+        <p class="craft-lead reveal" style="--d:140ms">At Indus House, we bring together the depth of tandoor cooking, the richness of slow dum preparations and the sweetness of timeless classics &mdash; each crafted with tradition, precision and care.</p>
+
+        <div class="craft-cols">
+          <div class="craft-col reveal" style="--d:0ms">
+            <svg viewBox="0 0 72 64" aria-hidden="true"><path d="M3 59V37a33 33 0 0 1 66 0v22ZM11 59V37a25 25 0 0 1 50 0v22M3 42h8M3 47h8M3 52h8M3 56h8M61 42h8M61 47h8M61 52h8M61 56h8"/><path stroke-width="1.6" d="M61.00 37.00L69.00 37.00M60.62 32.66L68.50 31.27M59.49 28.45L67.01 25.71M57.65 24.50L64.58 20.50M55.15 20.93L61.28 15.79M52.07 17.85L57.21 11.72M48.50 15.35L52.50 8.42M44.55 13.51L47.29 5.99M40.34 12.38L41.73 4.50M36.00 12.00L36.00 4.00M31.66 12.38L30.27 4.50M27.45 13.51L24.71 5.99M23.50 15.35L19.50 8.42M19.93 17.85L14.79 11.72M16.85 20.93L10.72 15.79M14.35 24.50L7.42 20.50M12.51 28.45L4.99 25.71M11.38 32.66L3.50 31.27M11.00 37.00L3.00 37.00"/><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M36 59C22 57 24 46 29 41L31 46Q37 37 35 29Q42 35 41 43L44 40C50 49 47 57 36 59ZM36 57Q43 55 41 48L38 51L36 44Q35 49 32 51L31 49Q29 56 36 57Z"/></svg>
+            <h3>Tandoor</h3>
+            <p>Charred, smoky flavours from our clay oven.</p>
+          </div>
+          <div class="craft-col reveal" style="--d:100ms">
+            <svg viewBox="0 0 72 64" aria-hidden="true"><path d="M4 26H68M9 26Q17 15 33 12c-6-1-5-8 3-8s9 7 3 8q16 3 24 14M33 12h6M11 29v14q0 9 8 13v3h34v-3q8-4 8-13V29M11 35l-8-3v3l8 3M61 35l8-3v3l-8 3M17 37q-1 7 2 11M22 20l-5 3"/></svg>
+            <h3>Dum</h3>
+            <p>Slow-cooked layers that build rich, nuanced taste.</p>
+          </div>
+          <div class="craft-col reveal" style="--d:200ms">
+            <svg viewBox="0 0 72 64" aria-hidden="true"><path d="M5 31H67C64 43 53 51 36 51S8 43 5 31ZM31 51q0 7-10 8h30q-10-1-10-8M10 31c0-18 18-20 19 0M43 31c1-20 19-18 19 0M29 31a7 7 0 0 1 14 0M23 18a13 13 0 0 1 26 0M29 12q3-5 9-4M15 25q2-3 5-3M50 24q3-3 6 0"/></svg>
+            <h3>Sweets</h3>
+            <p>Time-honoured desserts with a refined touch.</p>
+          </div>
+        </div>
+
+        <a href="#signature" class="craft-btn reveal">Explore Our Menu <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12h18M13 4.5l7.5 7.5-7.5 7.5"/></svg></a>
+      </div>
+
+      <div class="craft-art">
+        <div class="craft-media">
+          <img src="assets/img/dining/craft.jpg" alt="Chicken dum biryani in a hammered copper handi, with a lantern glowing behind" width="1182" height="1330" loading="lazy" onerror="this.remove()">
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ============ RESERVE ============ -->
+    <section id="reserve" class="rsv">
+      <svg class="rsv-mandala" viewBox="0 0 252 262" aria-hidden="true">
+        <g fill="none" stroke="#D08A5E" stroke-opacity=".55" stroke-width="1.1" stroke-linejoin="round"><circle cx="-8" cy="97" r="70" fill="#3E1512"/><circle cx="-8" cy="97" r="61.6"/><path d="M-8.0 97.0Q-22.6 74.3 -49.5 76.7Q-34.9 99.5 -8.0 97.0ZM-8.0 97.0Q-10.6 66.4 -36.9 50.7Q-34.3 81.3 -8.0 97.0ZM-8.0 97.0Q6.0 67.6 -8.0 38.2Q-22.0 67.6 -8.0 97.0ZM-8.0 97.0Q18.3 81.3 20.9 50.7Q-5.4 66.4 -8.0 97.0ZM-8.0 97.0Q18.9 99.5 33.5 76.7Q6.6 74.3 -8.0 97.0ZM-8.0 97.0Q-16.3 80.1 -34.0 73.6Q-25.7 90.5 -8.0 97.0ZM-8.0 97.0Q-6.1 78.2 -17.6 63.4Q-19.6 82.1 -8.0 97.0ZM-8.0 97.0Q3.6 82.1 1.6 63.4Q-9.9 78.2 -8.0 97.0ZM-8.0 97.0Q9.7 90.5 18.0 73.6Q0.3 80.1 -8.0 97.0Z"/><circle cx="83" cy="177" r="75" fill="#3E1512"/><circle cx="83" cy="177" r="66.0"/><path d="M83.0 177.0Q67.3 152.7 38.5 155.3Q54.2 179.6 83.0 177.0ZM83.0 177.0Q80.2 144.2 52.0 127.4Q54.8 160.1 83.0 177.0ZM83.0 177.0Q98.0 145.5 83.0 114.0Q68.0 145.5 83.0 177.0ZM83.0 177.0Q111.2 160.1 114.0 127.4Q85.8 144.2 83.0 177.0ZM83.0 177.0Q111.8 179.6 127.5 155.3Q98.7 152.7 83.0 177.0ZM83.0 177.0Q74.1 158.9 55.1 151.9Q64.0 170.0 83.0 177.0ZM83.0 177.0Q85.0 156.9 72.7 141.0Q70.6 161.0 83.0 177.0ZM83.0 177.0Q95.4 161.0 93.3 141.0Q81.0 156.9 83.0 177.0ZM83.0 177.0Q102.0 170.0 110.9 151.9Q91.9 158.9 83.0 177.0Z"/><circle cx="-10" cy="253" r="74" fill="#3E1512"/><circle cx="-10" cy="253" r="65.1"/><path d="M-10.0 253.0Q-25.5 229.0 -53.9 231.6Q-38.4 255.6 -10.0 253.0ZM-10.0 253.0Q-12.7 220.7 -40.6 204.1Q-37.8 236.4 -10.0 253.0ZM-10.0 253.0Q4.8 221.9 -10.0 190.8Q-24.8 221.9 -10.0 253.0ZM-10.0 253.0Q17.8 236.4 20.6 204.1Q-7.3 220.7 -10.0 253.0ZM-10.0 253.0Q18.4 255.6 33.9 231.6Q5.5 229.0 -10.0 253.0ZM-10.0 253.0Q-18.8 235.1 -37.5 228.2Q-28.7 246.1 -10.0 253.0ZM-10.0 253.0Q-8.0 233.2 -20.2 217.4Q-22.2 237.3 -10.0 253.0ZM-10.0 253.0Q2.2 237.3 0.2 217.4Q-12.0 233.2 -10.0 253.0ZM-10.0 253.0Q8.7 246.1 17.5 228.2Q-1.2 235.1 -10.0 253.0Z"/><circle cx="177" cy="251" r="74" fill="#3E1512"/><circle cx="177" cy="251" r="65.1"/><path d="M177.0 251.0Q161.5 227.0 133.1 229.6Q148.6 253.6 177.0 251.0ZM177.0 251.0Q174.3 218.7 146.4 202.1Q149.2 234.4 177.0 251.0ZM177.0 251.0Q191.8 219.9 177.0 188.8Q162.2 219.9 177.0 251.0ZM177.0 251.0Q204.8 234.4 207.6 202.1Q179.7 218.7 177.0 251.0ZM177.0 251.0Q205.4 253.6 220.9 229.6Q192.5 227.0 177.0 251.0ZM177.0 251.0Q168.2 233.1 149.5 226.2Q158.3 244.1 177.0 251.0ZM177.0 251.0Q179.0 231.2 166.8 215.4Q164.8 235.3 177.0 251.0ZM177.0 251.0Q189.2 235.3 187.2 215.4Q175.0 231.2 177.0 251.0ZM177.0 251.0Q195.7 244.1 204.5 226.2Q185.8 233.1 177.0 251.0Z"/></g>
+      </svg>
+
+      <div class="rsv-stage">
+        <div class="rsv-copy reveal">
+          <p class="rsv-eyebrow">Reserve</p>
+          <h2 class="rsv-h2">Save your<br><em>table.</em></h2>
+          <p class="rsv-lead">For parties of eight or more, please call us directly.</p>
+          <!-- Sample number (555-01xx numbers are reserved for fiction): change it in both the link (tel:+...) and the text -->
+          <a class="rsv-phone" href="tel:+12125550147"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span>+1 (212) 555-0147</span></a>
+        </div>
+
+        <div class="rsv-photo" aria-hidden="true">
+          <img src="assets/img/dining/reserve-dish.jpg" alt="" width="1024" height="1536" loading="lazy" onerror="this.remove()">
+          <!-- Fog rising from the chicken (decorative). Image: assets/img/steam.webp -->
+          <div class="rsv-steam">
+            <i style="--x:51%;--y:52%;--w:26.5%;--k:0;--d:12.0s;--s:-1.0s;--sx:34%;--ty:215%;--r:40deg;--g:1.0;--o:0.52"></i>
+            <i style="--x:49%;--y:53%;--w:31.8%;--k:2;--d:14.0s;--s:-5.0s;--sx:-42%;--ty:235%;--r:-8deg;--g:0.9;--o:0.43"></i>
+            <i style="--x:54%;--y:51%;--w:24.4%;--k:1;--d:11.0s;--s:-8.0s;--sx:28%;--ty:205%;--r:75deg;--g:1.05;--o:0.49"></i>
+            <i style="--x:50%;--y:54%;--w:36%;--k:3;--d:15.0s;--s:-10.0s;--sx:-30%;--ty:250%;--r:10deg;--g:0.85;--o:0.38"></i>
+            <i style="--x:47%;--y:53%;--w:23.3%;--k:0;--d:10.0s;--s:-3.0s;--sx:-34%;--ty:190%;--r:-55deg;--g:1.1;--o:0.45"></i>
+            <i style="--x:53%;--y:52%;--w:29.7%;--k:2;--d:13.0s;--s:-12.0s;--sx:48%;--ty:225%;--r:6deg;--g:0.95;--o:0.38"></i>
+            <i style="--x:52%;--y:53%;--w:27.6%;--k:1;--d:12.5s;--s:-6.5s;--sx:-26%;--ty:210%;--r:-70deg;--g:1.0;--o:0.45"></i>
+          </div>
+        </div>
+
+        <div class="rsv-divider" aria-hidden="true"><svg class="rsv-orn" viewBox="0 0 40 44" aria-hidden="true">
+          <g fill="#E3B97E">
+            <g id="rsv-p"><path d="M20 1.5C26.5 8.5 26.5 16.5 20 20.5C13.5 16.5 13.5 8.5 20 1.5Z"/><ellipse cx="20" cy="10.6" rx="1.5" ry="3.9" fill="#2C0D0D"/></g>
+            <use href="#rsv-p" transform="rotate(90 20 22)"/><use href="#rsv-p" transform="rotate(180 20 22)"/><use href="#rsv-p" transform="rotate(270 20 22)"/>
+            <ellipse cx="29" cy="13" rx="1.7" ry="4.6" transform="rotate(45 29 13)"/><ellipse cx="11" cy="13" rx="1.7" ry="4.6" transform="rotate(-45 11 13)"/>
+            <ellipse cx="29" cy="31" rx="1.7" ry="4.6" transform="rotate(-45 29 31)"/><ellipse cx="11" cy="31" rx="1.7" ry="4.6" transform="rotate(45 11 31)"/>
+            <circle cx="20" cy="22" r="2.6"/><circle cx="20" cy="22" r="1" fill="#2C0D0D"/>
+          </g>
+        </svg></div>
+
+        <!--
+          Front-end only. Connect this form to your booking provider or a form service:
+          set RESERVE_ENDPOINT in the script at the bottom of this file.
+        -->
+        <form id="reserve-form" class="rsv-form reveal" style="--d:120ms" novalidate>
+          <div class="rsv-field">
+            <label for="rsv-name">Name <span class="req" aria-hidden="true">*</span></label>
+            <input id="rsv-name" required name="name" autocomplete="name">
+          </div>
+          <div class="rsv-field">
+            <label for="rsv-phone">Phone <span class="req" aria-hidden="true">*</span></label>
+            <input id="rsv-phone" required type="tel" name="phone" autocomplete="tel">
+          </div>
+          <div class="rsv-field rsv-field--ico">
+            <label for="rsv-date">Date <span class="req" aria-hidden="true">*</span></label>
+            <input id="rsv-date" required type="date" name="date"><svg class="rsv-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.2" width="19" height="17.2" rx="1.3"/><path d="M2.5 9h19M7 2v3M17 2v3"/></svg>
+          </div>
+          <div class="rsv-field rsv-field--ico">
+            <label for="rsv-time">Time <span class="req" aria-hidden="true">*</span></label>
+            <select id="rsv-time" name="time" required><option>12:00</option><option>12:30</option><option>13:00</option><option>13:30</option><option>14:00</option><option>14:30</option><option selected>18:00</option><option>18:30</option><option>19:00</option><option>19:30</option><option>20:00</option><option>20:30</option><option>21:00</option><option>21:30</option></select><svg class="rsv-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>
+          </div>
+          <div class="rsv-field rsv-field--ico">
+            <label for="rsv-guests">Guests <span class="req" aria-hidden="true">*</span></label>
+            <select id="rsv-guests" name="guests" required><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select><svg class="rsv-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>
+          </div>
+          <div class="rsv-field rsv-field--wide">
+            <label for="rsv-notes">Special requests</label>
+            <textarea id="rsv-notes" name="notes" rows="1"></textarea>
+          </div>
+          <div class="rsv-actions">
+            <button type="submit" class="rsv-btn">Request Table <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12h18M13 4.5l7.5 7.5-7.5 7.5"/></svg></button>
+            <p id="reserve-status" role="status" aria-live="polite" class="rsv-status"></p>
+          </div>
+        </form>
+      </div>
+
+    </section>
+
+    <!-- ============ VISIT ============ -->
+    <section id="visit" class="vis">
+      <svg class="vis-mandala vis-mandala--tr" viewBox="-110 -110 220 220" aria-hidden="true">
+        <defs>
+          <g id="petal">
+            <path d="M0 0Q-19 27 -13 48Q-24 72 -8 89L0 106L8 89Q24 72 13 48Q19 27 0 0Z"/>
+            <path d="M0 19Q-15 43 0 59Q15 43 0 19ZM0 60Q-12 71 0 91Q12 71 0 60ZM-13 48Q0 77 13 48M-16 72Q0 94 16 72"/>
+          </g>
+          <g id="quarter"><use href="#petal"/><use href="#petal" transform="rotate(22.5)"/><use href="#petal" transform="rotate(45)"/><use href="#petal" transform="rotate(67.5)"/></g>
+          <g id="lotus" fill="none" stroke="#eab47d" opacity=".28" stroke-width="1.15">
+            <use href="#quarter"/><use href="#quarter" transform="rotate(90)"/><use href="#quarter" transform="rotate(180)"/><use href="#quarter" transform="rotate(270)"/>
+          </g>
+        </defs>
+        <use href="#lotus"/>
+      </svg>
+      <svg class="vis-mandala vis-mandala--bl" viewBox="-110 -110 220 220" aria-hidden="true"><use href="#lotus"/></svg>
+
+      <div class="vis-stage">
+        <div class="vis-grid">
+          <div class="vis-info reveal">
+            <p class="vis-eyebrow">Visit</p>
+            <h2 class="vis-h2">Find <em>us.</em></h2>
+            <p class="vis-sub">We&rsquo;re open for hearty meals, special occasions and everything in between.</p>
+
+            <div class="vis-cards">
+              <article class="vis-card">
+                <span class="vis-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22C10 19 4.5 13.6 4.5 9.5a7.5 7.5 0 1 1 15 0C19.5 13.6 14 19 12 22Z"/><circle cx="12" cy="9.5" r="3"/></svg></span>
+                <div>
+                  <h3>Address</h3>
+                  <p class="vis-val">128 Madison Avenue</p>
+                  <p class="vis-sm">New York, NY 10016, USA</p>
+                </div>
+              </article>
+              <article class="vis-card">
+                <span class="vis-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 5.8V12l4 3.1"/></svg></span>
+                <div>
+                  <h3>Hours</h3>
+                  <ul class="vis-hours">
+                    <li><span>Lunch &middot; Tue&ndash;Sun</span><span>12:00&nbsp;PM &ndash; 3:00&nbsp;PM</span></li>
+                    <li><span>Dinner &middot; Sun&ndash;Thu</span><span>5:30&nbsp;PM &ndash; 10:00&nbsp;PM</span></li>
+                    <li><span>Dinner &middot; Fri&ndash;Sat</span><span>5:30&nbsp;PM &ndash; 11:00&nbsp;PM</span></li>
+                    <li><span>Monday</span><span>Closed</span></li>
+                  </ul>
+                </div>
+              </article>
+              <article class="vis-card">
+                <span class="vis-ico"><svg viewBox="0 0 24 24" aria-hidden="true" class="is-fill"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>
+                <div>
+                  <h3>Contact</h3>
+                  <p class="vis-val"><a href="tel:+12125550147">+1 (212) 555-0147</a></p>
+                  <p class="vis-sm">[Email address]</p>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <div class="vis-art reveal" style="--d:120ms">
+            <div class="vis-line" aria-hidden="true"></div>
+            <div class="vis-photo">
+              <img src="assets/img/dining/visit-interior.jpg" alt="A dining table lit by hanging brass lanterns" width="1254" height="1254" loading="lazy" onerror="this.remove()">
+            </div>
+            <!-- Replace href="#" with your Google Maps link -->
+            <a class="vis-map" href="#" target="_blank" rel="noopener"><svg class="vis-mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6l6.6-3.1L15.4 6 22 2.9V18l-6.6 3.1L8.6 18 2 21.1Z"/><path d="M8.6 3v15M15.4 6v15"/></svg><span>View on Google Maps</span><svg class="vis-mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+            <span class="vis-pin" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 2.5a7.2 7.2 0 0 0-7.2 7.2c0 5.1 6.1 11 6.4 11.3a1.1 1.1 0 0 0 1.6 0c.3-.3 6.4-6.2 6.4-11.3A7.2 7.2 0 0 0 12 2.5z"/><circle cx="12" cy="9.7" r="2.7" fill="#702833"/></svg></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="ftr">
+    <div class="ftr-inner">
+      <div class="ftr-grid">
+        <div class="ftr-brand">
+          <a href="#top" class="ftr-logo" aria-label="Indus House, back to the top">
+            <img src="assets/logo-full.png" alt="Indus House, Contemporary Indian Dining" width="1200" height="790">
+          </a>
+          <p class="ftr-about">Tandoor, dum and timeless sweets, each crafted with tradition, precision and care.</p>
+        </div>
+
+        <nav class="ftr-col" aria-label="Footer">
+          <h2 class="ftr-h">Explore</h2>
+          <ul>
+            <li><a href="#top">Home</a></li>
+            <li><a href="#story">About Us</a></li>
+            <li><a href="#signature">Menu</a></li>
+            <li><a href="#experience">Experience</a></li>
+            <li><a href="#reserve">Reserve</a></li>
+            <li><a href="#visit">Contact Us</a></li>
+          </ul>
+        </nav>
+
+        <div class="ftr-col">
+          <h2 class="ftr-h">Follow</h2>
+          <!-- Replace each href="#" with your Instagram, Facebook and Google Maps links -->
+          <ul>
+            <li><a href="#">Instagram <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a></li>
+            <li><a href="#">Facebook <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a></li>
+            <li><a href="#">Google Maps <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a></li>
+          </ul>
+        </div>
+
+        <div class="ftr-col ftr-book">
+          <h2 class="ftr-h">Reserve</h2>
+          <p class="ftr-note">For parties of eight or more, please call us directly.</p>
+          <div class="ftr-btns">
+            <a href="#reserve" class="ftr-btn ftr-btn--solid">Request a Table <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12h18M13 4.5l7.5 7.5-7.5 7.5"/></svg></a>
+            <!-- Replace href="#" with your online ordering link -->
+            <a href="#" class="ftr-btn ftr-btn--line">Order Online</a>
+          </div>
+        </div>
+      </div>
+
+      <p class="ftr-mark" aria-hidden="true">Indus House</p>
+
+      <div class="ftr-bar">
+        <p>&copy; <span data-year>2026</span> Indus House. All rights reserved.</p>
+        <a href="#top" class="ftr-top" aria-label="Back to top">Back to top <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V5M6 11l6-6 6 6"/></svg></a>
+      </div>
+    </div>
+    <script>document.querySelectorAll('[data-year]').forEach((e) => { e.textContent = new Date().getFullYear(); });</script>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- ============ SCRIPTS ============ -->
+  <script>
+    document.documentElement.classList.add('js');
+
+    // Header state on scroll
+    const header = document.querySelector('[data-header]');
+    const setHeader = () => header.classList.toggle('is-scrolled', window.scrollY > 40);
+    setHeader();
+    window.addEventListener('scroll', setHeader, { passive: true });
+
+    // Mobile menu
+    const menuBtn = document.querySelector('[data-menu-btn]');
+    const menu = document.getElementById('mobile-menu');
+    menuBtn.addEventListener('click', () => {
+      const open = menuBtn.getAttribute('aria-expanded') === 'true';
+      menuBtn.setAttribute('aria-expanded', String(!open));
+      menu.classList.toggle('hidden', open);
+    });
+    menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => {
+      menuBtn.setAttribute('aria-expanded', 'false');
+      menu.classList.add('hidden');
+    }));
+
+    // Highlight the nav link for the section in view
+    const spyLinks = [...document.querySelectorAll('.site-nav a[href^="#"]')];
+    const spyTargets = spyLinks.map((a) => document.querySelector(a.getAttribute('href')));
+    const spy = () => {
+      const line = Math.min(window.innerHeight * 0.35, 320);
+      let active = 0, best = -Infinity;
+      spyTargets.forEach((t, i) => {
+        if (!t || t.id === 'top') return;
+        const top = t.getBoundingClientRect().top;
+        if (top <= line && top > best) { best = top; active = i; }
+      });
+      // The Reserve section has no nav link: show no highlight while it is the section in view
+      const rsv = document.getElementById('reserve');
+      const rTop = rsv ? rsv.getBoundingClientRect().top : Infinity;
+      const inReserve = rTop <= line && rTop > best;
+      spyLinks.forEach((a, i) => a.classList.toggle('is-active', i === active && !inReserve));
+    };
+    spy();
+    window.addEventListener('scroll', spy, { passive: true });
+
+    // Reveal on scroll
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+    document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+
+    // Reservation form: no earlier dates than today (local time).
+    // To receive bookings, set RESERVE_ENDPOINT to your booking provider / form service URL.
+    // It receives the booking as JSON via POST. Until then the form only shows the confirmation
+    // message and fires a 'indus:reserve' event on window (detail = the form values).
+    const RESERVE_ENDPOINT = '';
+    const form = document.getElementById('reserve-form');
+    const status = document.getElementById('reserve-status');
+    const dateInput = form.querySelector('input[type="date"]');
+    const today = new Date();
+    today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
+    dateInput.min = today.toISOString().slice(0, 10);
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!form.reportValidity()) return;
+      const data = Object.fromEntries(new FormData(form));
+      window.dispatchEvent(new CustomEvent('indus:reserve', { detail: data }));
+      if (RESERVE_ENDPOINT) {
+        try {
+          const res = await fetch(RESERVE_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+          if (!res.ok) throw new Error(res.status);
+        } catch (err) {
+          status.textContent = 'Sorry, we could not send your request. Please call us to book.';
+          return;
+        }
+      }
+      status.textContent = 'Thank you. We have received your request.';
+      form.reset();
+    });
+  </script>
+
+  <script>
+    // ----- Menu: category tabs + "add" button -----
+    (() => {
+      const tabs = [...document.querySelectorAll('.menu-tab')];
+      const cards = [...document.querySelectorAll('.menu-card')];
+      const empty = document.getElementById('menu-empty');
+      const emptyLabel = document.getElementById('menu-empty-label');
+
+      tabs.forEach((tab) => tab.addEventListener('click', () => {
+        tabs.forEach((t) => { const on = t === tab; t.classList.toggle('is-active', on); t.setAttribute('aria-pressed', String(on)); });
+        let shown = 0;
+        cards.forEach((card) => {
+          const match = card.dataset.cat.split(' ').includes(tab.dataset.cat);
+          card.hidden = !match;
+          card.classList.remove('is-entering');
+          if (match) { card.style.setProperty('--i', shown++); void card.offsetWidth; card.classList.add('is-entering'); }
+        });
+        empty.hidden = shown > 0;
+        if (!shown) emptyLabel.textContent = tab.dataset.label.toLowerCase();
+      }));
+
+      // "+" button: shows a short confirmation.
+      // Connect real ordering by listening for the 'indus:add-to-order' event (detail: { name, price }).
+      let timer;
+      const toast = document.getElementById('toast');
+      document.querySelectorAll('[data-add]').forEach((btn) => btn.addEventListener('click', () => {
+        const card = btn.closest('.menu-card');
+        toast.textContent = `${card.dataset.name} added to your order`;
+        toast.classList.add('is-on');
+        clearTimeout(timer);
+        timer = setTimeout(() => toast.classList.remove('is-on'), 2200);
+        window.dispatchEvent(new CustomEvent('indus:add-to-order', { detail: { name: card.dataset.name, price: Number(card.dataset.price) } }));
+      }));
+    })();
+  </script>
+
+  <script>
+    // Reserve steam. Progressive enhancement, three layers:
+    //   1. WebGL: real curling smoke from a small fragment shader (no library, no download), drawn from the chicken
+    //      onto a steam-free copy of the photo (reserve-dish-clean.jpg) and blended with "screen".
+    //   2. No WebGL / shader error / slow GPU / lost context: the original photo and the CSS fog puffs (.rsv-steam i).
+    //   3. prefers-reduced-motion: one still frame, no movement.
+    // It only runs while the section is on (or near) the screen and the tab is visible.
+    (() => {
+      const sec = document.getElementById('reserve');
+      const box = sec && sec.querySelector('.rsv-steam');
+      if (!box || !('IntersectionObserver' in window)) return;
+      const img = box.parentNode.querySelector('img');
+      const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let onScreen = false, raf = 0, gfx = null, canvas = null, ro = null, dead = false, q = 0.72, t = 7, last = 0, acc = 0, n = 0;
+      const origSrc = img && img.getAttribute('src');
+      const CLEAN = 'assets/img/dining/reserve-dish-clean.jpg';
+
+      const FS = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying vec2 vUv;
+uniform float uTime;
+uniform vec4 uRect;      // canvas area in image units: x0, y0, width, height (x 0..1 across, y 0..1.5 downwards)
+
+vec3 mod289(vec3 x){return x-floor(x*(1./289.))*289.;}
+vec4 mod289(vec4 x){return x-floor(x*(1./289.))*289.;}
+vec4 permute(vec4 x){return mod289(((x*34.)+1.)*x);}
+vec4 taylorInvSqrt(vec4 r){return 1.79284291400159-.85373472095314*r;}
+float snoise(vec3 v){
+  const vec2 C=vec2(1./6.,1./3.); const vec4 D=vec4(0.,.5,1.,2.);
+  vec3 i=floor(v+dot(v,C.yyy)); vec3 x0=v-i+dot(i,C.xxx);
+  vec3 g=step(x0.yzx,x0.xyz); vec3 l=1.-g; vec3 i1=min(g.xyz,l.zxy); vec3 i2=max(g.xyz,l.zxy);
+  vec3 x1=x0-i1+C.xxx; vec3 x2=x0-i2+C.yyy; vec3 x3=x0-D.yyy;
+  i=mod289(i);
+  vec4 p=permute(permute(permute(i.z+vec4(0.,i1.z,i2.z,1.))+i.y+vec4(0.,i1.y,i2.y,1.))+i.x+vec4(0.,i1.x,i2.x,1.));
+  float n_=.142857142857; vec3 ns=n_*D.wyz-D.xzx;
+  vec4 j=p-49.*floor(p*ns.z*ns.z); vec4 x_=floor(j*ns.z); vec4 y_=floor(j-7.*x_);
+  vec4 x=x_*ns.x+ns.yyyy; vec4 y=y_*ns.x+ns.yyyy; vec4 h=1.-abs(x)-abs(y);
+  vec4 b0=vec4(x.xy,y.xy); vec4 b1=vec4(x.zw,y.zw);
+  vec4 s0=floor(b0)*2.+1.; vec4 s1=floor(b1)*2.+1.; vec4 sh=-step(h,vec4(0.));
+  vec4 a0=b0.xzyw+s0.xzyw*sh.xxyy; vec4 a1=b1.xzyw+s1.xzyw*sh.zzww;
+  vec3 p0=vec3(a0.xy,h.x); vec3 p1=vec3(a0.zw,h.y); vec3 p2=vec3(a1.xy,h.z); vec3 p3=vec3(a1.zw,h.w);
+  vec4 norm=taylorInvSqrt(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3)));
+  p0*=norm.x; p1*=norm.y; p2*=norm.z; p3*=norm.w;
+  vec4 m=max(.6-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.); m=m*m;
+  return 42.*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));
+}
+float fbm4(vec3 p){ float a=.5,s=0.; for(int i=0;i<4;i++){ s+=a*snoise(p); p=p*2.03+vec3(1.7,9.2,3.1); a*=.5; } return s*1.1; }
+
+// divergence-free (curl) flow from a noise potential: swirls without sources or sinks
+vec2 curl(vec2 p, float t, float sc){
+  const float e=.03;
+  vec3 b=vec3(p*sc, t*.17);
+  float n0=snoise(b), nx=snoise(b+vec3(e,0.,0.)), ny=snoise(b+vec3(0.,e,0.));
+  return vec2(ny-n0,-(nx-n0))*(sc/e);
+}
+
+void main(){
+  vec2 P=vec2(uRect.x+vUv.x*uRect.z, uRect.y+(1.-vUv.y)*uRect.w);
+  if(abs(P.x-.51)>.28||P.y<.03){gl_FragColor=vec4(0.);return;}   // nothing of the plume is ever out here
+  float t=uTime;
+  // carry the position backwards through the flow: laminar near the food, turbulent higher up
+  float g=smoothstep(1.02,.22,P.y);
+  vec2 p=P;
+  p+=curl(p,t,1.7)*(.0040+.0120*g);
+  p+=curl(p,t+3.7,1.7)*(.0040+.0120*g);
+  p+=curl(p+vec2(3.1,1.7),t*1.25,4.2)*(.0016+.0048*g);
+  p+=curl(p+vec2(7.9,4.3),t*1.4,7.5)*(.0006+.0020*g);
+
+  float d=0.;
+  for(int k=0;k<3;k++){
+    vec2 src=(k==0)?vec2(.505,.80):((k==1)?vec2(.600,1.03):vec2(.425,.93));
+    float H=(k==0)?.74:((k==1)?.38:.34);
+    float amp=(k==0)?1.:((k==1)?.5:.32);
+    float seed=float(k)*4.1;
+    float h=(src.y-P.y)/H;
+    if(h>0.&&h<1.3){
+      float sway=.040*sin(h*3.4+t*.42+seed)+.020*sin(h*8.2-t*.67+seed*2.1);
+      float lat=p.x-src.x-sway*smoothstep(0.,.55,h);
+      float sigma=.020+.072*pow(h,.78);
+      float core=exp(-lat*lat/(sigma*sigma));
+      float n=fbm4(vec3(p.x*(8.-3.*h)+seed, p.y*2.6+t*.32, t*.2+seed));
+      float wisp=smoothstep(mix(-.62,-.24,smoothstep(0.,.5,h)),.52,n);
+      float env=smoothstep(0.,.08,h)*(1.-smoothstep(.40,1.05,h+.20*n));
+      d+=amp*core*pow(wisp,1.5)*env*(.55+1.25*pow(1.-clamp(h,0.,1.),1.6));
+    }
+  }
+  d*=smoothstep(1.06,1.035,P.y)*smoothstep(.03,.10,P.y);
+  float a=.58*(1.-exp(-1.9*d));                      // soft shoulder: dense folds never blow out to flat white
+  vec3 col=mix(vec3(1.,.80,.68),vec3(1.,.90,.82),smoothstep(.06,.46,a));
+  gl_FragColor=vec4(col*a, a);
+}`;
+
+      function build(c) {
+        const gl = c.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' });
+        if (!gl) return null;
+        const mk = (type, code) => { const s = gl.createShader(type); gl.shaderSource(s, code); gl.compileShader(s); return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null; };
+        const vs = mk(gl.VERTEX_SHADER, 'attribute vec2 p;varying vec2 vUv;void main(){vUv=p*.5+.5;gl_Position=vec4(p,0.,1.);}');
+        const fs = mk(gl.FRAGMENT_SHADER, FS);
+        if (!vs || !fs) return null;
+        const pr = gl.createProgram(); gl.attachShader(pr, vs); gl.attachShader(pr, fs); gl.linkProgram(pr);
+        if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null;
+        gl.useProgram(pr);
+        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+        const a = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+        // the canvas covers x .08-.92 and y 0-1.06 of the photo (x across 0-1, y down 0-1.5)
+        gl.uniform4f(gl.getUniformLocation(pr, 'uRect'), 0.08, 0, 0.84, 1.06);
+        const uT = gl.getUniformLocation(pr, 'uTime');
+        gl.clearColor(0, 0, 0, 0);
+        return {
+          size(w, h) { if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } gl.viewport(0, 0, w, h); },
+          draw(time) { gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform1f(uT, time); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+        };
+      }
+
+      // keep the drawing buffer at a fraction of the CSS size (smoke is soft) and never above ~0.5 MP
+      function fit() {
+        if (!gfx) return;
+        const w = canvas.clientWidth, h = canvas.clientHeight;
+        if (!w || !h) return;
+        const k = Math.min(q, Math.sqrt(520000 / (w * h)));
+        gfx.size(Math.max(2, Math.round(w * k)), Math.max(2, Math.round(h * k)));
+        gfx.draw(t);
+      }
+
+      function stop() { if (raf) cancelAnimationFrame(raf); raf = 0; }
+
+      // anything goes wrong: back to the original photo and the CSS puffs
+      function giveUp() {
+        dead = true; stop();
+        if (ro) ro.disconnect();
+        box.classList.remove('is-gl');
+        if (canvas) canvas.remove();
+        if (img && origSrc && img.getAttribute('src') !== origSrc) img.setAttribute('src', origSrc);
+        gfx = null;
+      }
+
+      function frame(now) {
+        raf = 0;
+        if (dead || !onScreen || document.hidden) return;
+        const dt = last ? Math.min(now - last, 50) : 16; last = now;
+        t += dt / 1000;
+        if (t > 1800) t = 7;                    // noise precision slowly degrades over hours: restart the flow after 30 min of viewing
+        gfx.draw(t);
+        acc += dt;
+        if (++n === 40) {                       // average frame time over 40 frames
+          const avg = acc / n; acc = 0; n = 0;
+          if (avg > 38) { if (q > 0.44) { q *= 0.82; fit(); } else if (avg > 60) { giveUp(); return; } }
+        }
+        raf = requestAnimationFrame(frame);
+      }
+
+      function kick() { if (!raf && gfx && !dead && !reduce && onScreen && !document.hidden) { last = 0; raf = requestAnimationFrame(frame); } }
+
+      function start() {
+        const c = document.createElement('canvas');
+        c.className = 'rsv-fx'; c.setAttribute('aria-hidden', 'true');
+        const g = build(c);
+        if (!g || !img) return;
+        const clean = new Image();
+        clean.onload = () => {
+          if (dead || !img.isConnected) return;
+          canvas = c; gfx = g;
+          canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); giveUp(); });
+          img.setAttribute('src', CLEAN);          // same photo with its baked-in steam painted out
+          box.appendChild(canvas);
+          box.classList.add('is-gl');
+          if (window.innerWidth < 640) q = 0.6;
+          fit();
+          if ('ResizeObserver' in window) { ro = new ResizeObserver(fit); ro.observe(canvas); }
+          requestAnimationFrame(() => canvas.classList.add('is-on'));
+          kick();
+        };
+        clean.src = CLEAN;                          // on error nothing changes: photo + puffs stay
+      }
+
+      // pause the CSS puffs and the shader whenever the section is off-screen
+      new IntersectionObserver(([e]) => {
+        onScreen = e.isIntersecting;
+        box.classList.toggle('is-paused', !onScreen);
+        if (onScreen) kick(); else stop();
+      }, { rootMargin: '160px' }).observe(sec);
+      document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); else kick(); });
+
+      // build it shortly before the section scrolls into view, so the swap is never seen
+      const pre = new IntersectionObserver(([e]) => { if (e.isIntersecting) { pre.disconnect(); start(); } }, { rootMargin: '900px' });
+      pre.observe(sec);
+    })();
+  </script>
+
+  <script type="module">
+    // Locomotive Scroll v5 (smooth scrolling, built on Lenis).
+    // Skipped for users who prefer reduced motion. If the CDN fails, the page still scrolls normally.
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (!reduceMotion) {
+      import('https://cdn.jsdelivr.net/npm/locomotive-scroll@5.1.2/+esm')
+        .then(({ default: LocomotiveScroll }) => {
+          new LocomotiveScroll();
+        })
+        .catch((err) => console.warn('Locomotive Scroll failed to load; using native scrolling.', err));
+    }
+  </script>
+</body>
+</html>
