@@ -1,0 +1,63 @@
+/* ===== Reserve: fog rising from the tandoori chicken ==============
+   A handful of soft fog puffs (assets/img/steam.webp) rise from the chicken, swell, sway and fade out.
+   They are placed on the photo itself (same object-fit: cover maths), so they stay on the chicken at every screen size.
+   Only transform and opacity are animated. Paused while the section is off-screen; hidden for reduced-motion users. */
+.rsv-photo { container-type:size; }
+.rsv-steam { --ox:.5; --oy:.84; --rw:max(100cqw, calc(100cqh * 2 / 3)); position:absolute; width:var(--rw); aspect-ratio:2 / 3; pointer-events:none;
+  left:calc((100cqw - var(--rw)) * var(--ox)); top:calc((100cqh - var(--rw) * 1.5) * var(--oy)); }
+.rsv-steam i { position:absolute; display:block; left:var(--x); top:var(--y); width:var(--w); aspect-ratio:1; margin:calc(var(--w) / -2) 0 0 calc(var(--w) / -2);
+  background:url("assets/img/steam.webp") calc(var(--k) * 33.3333%) 0 / 400% 100% no-repeat;
+  mix-blend-mode:screen; opacity:0; will-change:transform, opacity; animation:rsvSteam var(--d) linear infinite; animation-delay:var(--s); }
+@keyframes rsvSteam {
+  0% { opacity:calc(var(--o) * 0.000); transform:translate3d(calc(var(--sx) * 0.000), calc(var(--ty) * -0.000), 0) rotate(calc(var(--r) * 0.000)) scale(calc(.5 + var(--g) * 1.2 * 0.000)); }
+  2.5% { opacity:calc(var(--o) * 0.066); transform:translate3d(calc(var(--sx) * 0.023), calc(var(--ty) * -0.042), 0) rotate(calc(var(--r) * 0.025)) scale(calc(.5 + var(--g) * 1.2 * 0.043)); }
+  5% { opacity:calc(var(--o) * 0.232); transform:translate3d(calc(var(--sx) * 0.065), calc(var(--ty) * -0.084), 0) rotate(calc(var(--r) * 0.050)) scale(calc(.5 + var(--g) * 1.2 * 0.078)); }
+  7.5% { opacity:calc(var(--o) * 0.453); transform:translate3d(calc(var(--sx) * 0.119), calc(var(--ty) * -0.124), 0) rotate(calc(var(--r) * 0.075)) scale(calc(.5 + var(--g) * 1.2 * 0.111)); }
+  10% { opacity:calc(var(--o) * 0.684); transform:translate3d(calc(var(--sx) * 0.180), calc(var(--ty) * -0.164), 0) rotate(calc(var(--r) * 0.100)) scale(calc(.5 + var(--g) * 1.2 * 0.141)); }
+  12.5% { opacity:calc(var(--o) * 0.877); transform:translate3d(calc(var(--sx) * 0.242), calc(var(--ty) * -0.203), 0) rotate(calc(var(--r) * 0.125)) scale(calc(.5 + var(--g) * 1.2 * 0.171)); }
+  15% { opacity:calc(var(--o) * 0.989); transform:translate3d(calc(var(--sx) * 0.303), calc(var(--ty) * -0.241), 0) rotate(calc(var(--r) * 0.150)) scale(calc(.5 + var(--g) * 1.2 * 0.199)); }
+  17.5% { opacity:calc(var(--o) * 1.000); transform:translate3d(calc(var(--sx) * 0.359), calc(var(--ty) * -0.279), 0) rotate(calc(var(--r) * 0.175)) scale(calc(.5 + var(--g) * 1.2 * 0.227)); }
+  20% { opacity:calc(var(--o) * 1.000); transform:translate3d(calc(var(--sx) * 0.405), calc(var(--ty) * -0.316), 0) rotate(calc(var(--r) * 0.200)) scale(calc(.5 + var(--g) * 1.2 * 0.255)); }
+  22.5% { opacity:calc(var(--o) * 1.000); transform:translate3d(calc(var(--sx) * 0.440), calc(var(--ty) * -0.352), 0) rotate(calc(var(--r) * 0.225)) scale(calc(.5 + var(--g) * 1.2 * 0.281)); }
+  25% { opacity:calc(var(--o) * 1.000); transform:translate3d(calc(var(--sx) * 0.461), calc(var(--ty) * -0.387), 0) rotate(calc(var(--r) * 0.250)) scale(calc(.5 + var(--g) * 1.2 * 0.308)); }
+  27.5% { opacity:calc(var(--o) * 1.000); transform:translate3d(calc(var(--sx) * 0.465), calc(var(--ty) * -0.421), 0) rotate(calc(var(--r) * 0.275)) scale(calc(.5 + var(--g) * 1.2 * 0.334)); }
+  30% { opacity:calc(var(--o) * 1.000); transform:translate3d(calc(var(--sx) * 0.452), calc(var(--ty) * -0.455), 0) rotate(calc(var(--r) * 0.300)) scale(calc(.5 + var(--g) * 1.2 * 0.359)); }
+  32.5% { opacity:calc(var(--o) * 1.000); transform:translate3d(calc(var(--sx) * 0.421), calc(var(--ty) * -0.487), 0) rotate(calc(var(--r) * 0.325)) scale(calc(.5 + var(--g) * 1.2 * 0.385)); }
+  35% { opacity:calc(var(--o) * 1.000); transform:translate3d(calc(var(--sx) * 0.371), calc(var(--ty) * -0.519), 0) rotate(calc(var(--r) * 0.350)) scale(calc(.5 + var(--g) * 1.2 * 0.410)); }
+  37.5% { opacity:calc(var(--o) * 1.000); transform:translate3d(calc(var(--sx) * 0.305), calc(var(--ty) * -0.550), 0) rotate(calc(var(--r) * 0.375)) scale(calc(.5 + var(--g) * 1.2 * 0.434)); }
+  40% { opacity:calc(var(--o) * 1.000); transform:translate3d(calc(var(--sx) * 0.222), calc(var(--ty) * -0.580), 0) rotate(calc(var(--r) * 0.400)) scale(calc(.5 + var(--g) * 1.2 * 0.459)); }
+  42.5% { opacity:calc(var(--o) * 0.995); transform:translate3d(calc(var(--sx) * 0.127), calc(var(--ty) * -0.610), 0) rotate(calc(var(--r) * 0.425)) scale(calc(.5 + var(--g) * 1.2 * 0.483)); }
+  45% { opacity:calc(var(--o) * 0.980); transform:translate3d(calc(var(--sx) * 0.020), calc(var(--ty) * -0.638), 0) rotate(calc(var(--r) * 0.450)) scale(calc(.5 + var(--g) * 1.2 * 0.507)); }
+  47.5% { opacity:calc(var(--o) * 0.957); transform:translate3d(calc(var(--sx) * -0.094), calc(var(--ty) * -0.666), 0) rotate(calc(var(--r) * 0.475)) scale(calc(.5 + var(--g) * 1.2 * 0.531)); }
+  50% { opacity:calc(var(--o) * 0.926); transform:translate3d(calc(var(--sx) * -0.211), calc(var(--ty) * -0.692), 0) rotate(calc(var(--r) * 0.500)) scale(calc(.5 + var(--g) * 1.2 * 0.555)); }
+  52.5% { opacity:calc(var(--o) * 0.888); transform:translate3d(calc(var(--sx) * -0.328), calc(var(--ty) * -0.718), 0) rotate(calc(var(--r) * 0.525)) scale(calc(.5 + var(--g) * 1.2 * 0.578)); }
+  55% { opacity:calc(var(--o) * 0.844); transform:translate3d(calc(var(--sx) * -0.441), calc(var(--ty) * -0.743), 0) rotate(calc(var(--r) * 0.550)) scale(calc(.5 + var(--g) * 1.2 * 0.602)); }
+  57.5% { opacity:calc(var(--o) * 0.794); transform:translate3d(calc(var(--sx) * -0.546), calc(var(--ty) * -0.767), 0) rotate(calc(var(--r) * 0.575)) scale(calc(.5 + var(--g) * 1.2 * 0.625)); }
+  60% { opacity:calc(var(--o) * 0.741); transform:translate3d(calc(var(--sx) * -0.638), calc(var(--ty) * -0.789), 0) rotate(calc(var(--r) * 0.600)) scale(calc(.5 + var(--g) * 1.2 * 0.648)); }
+  62.5% { opacity:calc(var(--o) * 0.684); transform:translate3d(calc(var(--sx) * -0.713), calc(var(--ty) * -0.811), 0) rotate(calc(var(--r) * 0.625)) scale(calc(.5 + var(--g) * 1.2 * 0.671)); }
+  65% { opacity:calc(var(--o) * 0.624); transform:translate3d(calc(var(--sx) * -0.770), calc(var(--ty) * -0.832), 0) rotate(calc(var(--r) * 0.650)) scale(calc(.5 + var(--g) * 1.2 * 0.693)); }
+  67.5% { opacity:calc(var(--o) * 0.562); transform:translate3d(calc(var(--sx) * -0.805), calc(var(--ty) * -0.852), 0) rotate(calc(var(--r) * 0.675)) scale(calc(.5 + var(--g) * 1.2 * 0.716)); }
+  70% { opacity:calc(var(--o) * 0.500); transform:translate3d(calc(var(--sx) * -0.815), calc(var(--ty) * -0.871), 0) rotate(calc(var(--r) * 0.700)) scale(calc(.5 + var(--g) * 1.2 * 0.738)); }
+  72.5% { opacity:calc(var(--o) * 0.438); transform:translate3d(calc(var(--sx) * -0.801), calc(var(--ty) * -0.889), 0) rotate(calc(var(--r) * 0.725)) scale(calc(.5 + var(--g) * 1.2 * 0.761)); }
+  75% { opacity:calc(var(--o) * 0.376); transform:translate3d(calc(var(--sx) * -0.761), calc(var(--ty) * -0.905), 0) rotate(calc(var(--r) * 0.750)) scale(calc(.5 + var(--g) * 1.2 * 0.783)); }
+  77.5% { opacity:calc(var(--o) * 0.316); transform:translate3d(calc(var(--sx) * -0.695), calc(var(--ty) * -0.921), 0) rotate(calc(var(--r) * 0.775)) scale(calc(.5 + var(--g) * 1.2 * 0.805)); }
+  80% { opacity:calc(var(--o) * 0.259); transform:translate3d(calc(var(--sx) * -0.605), calc(var(--ty) * -0.935), 0) rotate(calc(var(--r) * 0.800)) scale(calc(.5 + var(--g) * 1.2 * 0.827)); }
+  82.5% { opacity:calc(var(--o) * 0.206); transform:translate3d(calc(var(--sx) * -0.494), calc(var(--ty) * -0.948), 0) rotate(calc(var(--r) * 0.825)) scale(calc(.5 + var(--g) * 1.2 * 0.849)); }
+  85% { opacity:calc(var(--o) * 0.156); transform:translate3d(calc(var(--sx) * -0.363), calc(var(--ty) * -0.960), 0) rotate(calc(var(--r) * 0.850)) scale(calc(.5 + var(--g) * 1.2 * 0.871)); }
+  87.5% { opacity:calc(var(--o) * 0.112); transform:translate3d(calc(var(--sx) * -0.217), calc(var(--ty) * -0.971), 0) rotate(calc(var(--r) * 0.875)) scale(calc(.5 + var(--g) * 1.2 * 0.893)); }
+  90% { opacity:calc(var(--o) * 0.074); transform:translate3d(calc(var(--sx) * -0.059), calc(var(--ty) * -0.980), 0) rotate(calc(var(--r) * 0.900)) scale(calc(.5 + var(--g) * 1.2 * 0.914)); }
+  92.5% { opacity:calc(var(--o) * 0.043); transform:translate3d(calc(var(--sx) * 0.105), calc(var(--ty) * -0.988), 0) rotate(calc(var(--r) * 0.925)) scale(calc(.5 + var(--g) * 1.2 * 0.936)); }
+  95% { opacity:calc(var(--o) * 0.020); transform:translate3d(calc(var(--sx) * 0.271), calc(var(--ty) * -0.994), 0) rotate(calc(var(--r) * 0.950)) scale(calc(.5 + var(--g) * 1.2 * 0.957)); }
+  97.5% { opacity:calc(var(--o) * 0.005); transform:translate3d(calc(var(--sx) * 0.434), calc(var(--ty) * -0.998), 0) rotate(calc(var(--r) * 0.975)) scale(calc(.5 + var(--g) * 1.2 * 0.979)); }
+  100% { opacity:calc(var(--o) * 0.000); transform:translate3d(calc(var(--sx) * 0.588), calc(var(--ty) * -1.000), 0) rotate(calc(var(--r) * 1.000)) scale(calc(.5 + var(--g) * 1.2 * 1.000)); }
+}
+.rsv-steam.is-paused i { animation-play-state:paused; }
+@media (width < 640px) { .rsv-steam i:nth-child(n+6) { display:none; } }
+@media (min-width:941px) { .rsv-steam { --oy:.9; } }
+@media (prefers-reduced-motion:reduce) { .rsv-steam i { animation:none; will-change:auto; } }
+/* Reserve: realistic smoke. A WebGL canvas (built by the script below) is laid over the same photo box as the puffs;
+   once it is running the CSS puffs step aside. Without WebGL nothing here applies and the puffs stay. */
+.rsv-fx { position:absolute; left:8%; top:0; width:84%; height:70.667%; display:block; pointer-events:none; mix-blend-mode:screen; opacity:0; transition:opacity 1.4s ease; }
+.rsv-fx.is-on { opacity:1; }
+.rsv-steam.is-gl i { display:none; }
+@media (prefers-reduced-motion:reduce) { .rsv-fx { transition:none; } }
