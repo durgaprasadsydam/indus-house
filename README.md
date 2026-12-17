@@ -1,11 +1,11 @@
 # Indus House
 
-Open `index.html` directly for a static preview. Use `npm ci` and `npm start` with Node.js 22.18 or later for the local server at http://127.0.0.1:3000. The default configuration runs in preview mode. It shows sample arrival times and never submits guest data. The public site files also work without Node.
+Open `index.html` directly for a static preview. Use `npm ci` and `npm start` with Node.js 22.18 or later for the local server at http://127.0.0.1:3000. The public site files also work without Node. Reservations are currently by phone; no sample booking form or times are shown.
 
 ## Review
 
 - `npm test` checks Pacific time, closures, conflicting requests, duplicate submissions, form validation and email queuing.
-- `npm run review` opens headless Chrome, tests the site at seven widths and writes screenshots to `review/`. It uses an in-memory database, simulated service and a local mail callback. Set `CHROME_PATH` if Chrome is installed in a custom location.
+- `npm run review` opens Chrome, checks navigation, reservations, directions, the menu disclaimer and responsive layouts at seven widths, and writes screenshots to `review/`. Set `CHROME_PATH` if Chrome is installed in a custom location.
 
 ## Smooth scrolling
 
@@ -20,14 +20,14 @@ Open `index.html` directly for a static preview. Use `npm ci` and `npm start` wi
 ## Content and media
 
 - The brand colors in `site.css` are burgundy `#702833` and brown `#84522F`. The supplied RGB logo is `assets/logo-full.png`. Headings use an installed Caesura Bold with Georgia and Times fallbacks. To load a licensed webfont, add its URL and format to the Caesura font rule. The tagline uses ArialMT or Arial.
-- Nine temporary images and their smaller versions are in `assets/house/`. Replace matching pairs and update the image descriptions and source widths in `index.html` when venue photos arrive. The reservation uses `reserve-dish-clean.jpg` with a separate steam effect. The Craft uses the previous biryani image.
-- An approved MP4 can be supplied in the homepage video's `data-film` attribute. The photographs remain available if playback fails or the guest prefers reduced motion.
-- The six existing dishes are a preview. Align `menu.html`, the three homepage features and `output/pdf/indus-house-menu.pdf` with the approved print menu and prices before launch. The PDF should retain the allergy notice.
-- The Visit section uses only the confirmed city and opening date. Add approved street address, service hours, contact information, Maps and social links when supplied. Update the restaurant metadata in `index.html` and the social image URLs on both pages with the production domain. Domain configuration and hosting remain separate.
+- Nine temporary images and their smaller versions are in `assets/house/`. Replace matching pairs and update the image descriptions and source widths in `index.html` when venue photos arrive. The temporarily hidden Signature Dishes, Art of Indian Cooking and Gallery sections remain in `index.html` for future reactivation.
+- The homepage hero rotates through its three restaurant photos automatically, with manual arrows and touch swipes. Autoplay stops for reduced-motion visitors and while a visitor interacts with the slider.
+- The supplied eight-page menu PDF is preserved at `output/pdf/indus-house-menu.pdf`. Its 56 dishes, sections, descriptions, prices and dietary/allergy notes are also transcribed in `menu.html`.
+- The supplied address, phone number and opening date are in the site. Confirmed hours, restaurant email, social links and the official domain were not provided. Add them and update the restaurant metadata and social image URLs once supplied.
 
 ## Live reservations
 
-Static hosting preserves preview mode. The included booking server uses one Node process and a persistent SQLite file. It checks capacity at submission, saves the booking and queues two email deliveries in the same transaction. Unsent messages are retried once a minute and at startup. It does not synchronize with another reservation system.
+The site currently directs reservation inquiries to the restaurant by phone. Toast Tables integration can be added when the restaurant account and integration details are available. The legacy booking service code is not connected to the public site.
 
 Keep private data outside the public site directory. Configure the following environment variables on the server.
 

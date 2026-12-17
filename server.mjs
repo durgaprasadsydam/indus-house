@@ -3,12 +3,12 @@ import { readFileSync } from 'node:fs';
 import { extname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import nodemailer from 'nodemailer';
-import { calendar, createBookings } from './booking.mjs';
+import { createBookings } from './booking.mjs';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const types = {'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript',
   '.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.pdf':'application/pdf'};
-const pages = new Set(['index.html','menu.html','site.css','site.js','reservations.js','steam.js','steam.css','smooth-scroll.js','vendor/locomotive-scroll.min.js','output/pdf/indus-house-menu.pdf']);
+const pages = new Set(['index.html','menu.html','site.css','site.js','smooth-scroll.js','vendor/locomotive-scroll.min.js','output/pdf/indus-house-menu.pdf']);
 
 export function site(bookings) {
   const attempts = new Map();
@@ -21,11 +21,6 @@ export function site(bookings) {
     };
     try {
       const url = new URL(req.url,'http://localhost');
-      if (req.method === 'GET' && url.pathname === '/api/availability') {
-        const query = url.searchParams;
-        return json(200,{mode:bookings?'live':'preview',minimum:calendar().minimum,
-          times:bookings?.available(query.get('date'),query.get('guests')) || []});
-      }
       if (req.method === 'POST' && url.pathname === '/api/reservations') {
         if (!bookings) return json(503,{error:'Online booking is unavailable.'});
         if (req.headers['sec-fetch-site'] === 'cross-site' || req.headers['content-type']?.split(';')[0] !== 'application/json') return json(400,{error:'Invalid request.'});
@@ -77,5 +72,5 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
     void bookings.deliver();
   }
   const port = Number(env.PORT || 3000);
-  site(bookings).listen(port,env.HOST || '127.0.0.1',()=>console.log('Indus House',bookings?'live':'preview','port',port));
+  site(bookings).listen(port,env.HOST || '127.0.0.1',()=>console.log('Indus House site','port',port));
 }

@@ -13,21 +13,18 @@
   <link rel="icon" href="assets/logo-emblem.png">
   <link rel="stylesheet" href="site.css">
   <script src="site.js" defer></script>
-  <link rel="stylesheet" href="steam.css">
-  <script src="steam.js" defer></script>
-  <script src="reservations.js" defer></script>
   <script src="vendor/locomotive-scroll.min.js" defer></script>
   <script src="smooth-scroll.js" defer></script>
   <script type="application/ld+json">
     {"@context":"https://schema.org","@type":"Restaurant","name":"Indus House",
      "description":"Contemporary Indian dining in San Diego","servesCuisine":"Indian",
-     "address":{"@type":"PostalAddress","addressLocality":"San Diego","addressRegion":"CA","addressCountry":"US"},
+     "telephone":"+1-858-255-2345","address":{"@type":"PostalAddress","streetAddress":"10765 Camino Ruiz","addressLocality":"San Diego","addressRegion":"CA","postalCode":"92126","addressCountry":"US"},
      "image":"assets/house/dining-room.webp","hasMenu":"menu.html"}
   </script>
 </head>
 <body id="top">
   <a class="skip" href="#content">Skip to content</a>
-  <header class="mast">
+  <header class="mast over-hero">
     <a class="brand" href="#top" aria-label="Indus House home">
       <img src="assets/logo-full.png" width="3726" height="2454" alt="Indus House — Contemporary Indian Dining">
     </a>
@@ -36,39 +33,46 @@
       <a href="#top" aria-current="page">Home</a>
       <a href="#story">Our Story</a>
       <a href="menu.html">Menu</a>
-      <a href="#gallery">Gallery</a>
       <a href="#visit">Visit Us</a>
-      <a class="nav-book" href="#reserve">Reservations</a>
+      <a class="nav-book" href="tel:+18582552345;ext=2" data-reserve-call>Reservations</a>
     </nav>
-    <a class="compact-book" href="#reserve">Reserve</a>
+    <a class="compact-book" href="tel:+18582552345;ext=2" data-reserve-call>Reserve</a>
   </header>
   <main id="content">
-    <section class="hero" aria-labelledby="headline">
+    <section class="hero" aria-labelledby="headline" aria-roledescription="carousel" aria-label="Indus House dining photography">
       <div class="scenes" aria-hidden="true">
         <img class="current" src="assets/house/dining-room.webp" width="1774" height="887" fetchpriority="high" alt="">
         <img data-src="assets/house/table.webp" alt="">
         <img data-src="assets/house/chef.webp" alt="">
-        <!-- Supply the approved film URL in data-film to replace the stills. -->
-        <video data-film="" muted playsinline loop preload="none" hidden></video>
       </div>
       <div class="intro">
-        <p class="eyebrow rule">Contemporary Indian Dining</p>
-        <h1 id="headline">Rooted in tradition.<br><em>Refined for today.</em></h1>
-        <p class="lede">A celebration of India's rich culinary heritage, authentic flavors and contemporary artistry, served with warmth and elegance in the heart of San Diego.</p>
-        <div class="actions">
-          <a class="button ivory" href="#reserve">Reserve a Table</a>
-          <a class="button outline" href="menu.html">Explore the Menu</a>
+        <div class="hero-title">
+          <p class="eyebrow rule">Contemporary Indian Dining</p>
+          <h1 id="headline">Rooted in tradition.<br><em>Refined for today.</em></h1>
+        </div>
+        <div class="hero-detail">
+          <p class="lede">Celebrate India's rich culinary heritage with authentic flavors and contemporary artistry, served with warmth in San Diego.</p>
+          <p class="opening-banner" data-opening-date="2026-12-19">Opening Saturday, December 19, 2026</p>
+          <div class="actions">
+            <a class="button ivory" href="tel:+18582552345;ext=2" data-reserve-call>Reserve a Table <span aria-hidden="true">&#8594;</span></a>
+            <a class="button outline" href="menu.html">Explore the Menu</a>
+          </div>
         </div>
       </div>
       <div class="hero-bar">
         <a href="#visit" class="place">San Diego, California</a>
         <a class="down" href="#story" aria-label="Continue to our story"></a>
-        <div class="pager" aria-label="Dining photographs">
-          <button data-step="-1" aria-label="Previous photograph">←</button>
-          <span class="counter" aria-live="polite">01 <i></i> 03</span>
-          <button data-step="1" aria-label="Next photograph">→</button>
+        <div class="pager" role="group" aria-label="Dining photograph controls">
+          <button class="slide-arrow" data-step="-1" aria-label="Previous photograph">&#8592;</button>
+          <span class="counter" aria-live="polite" aria-atomic="true">01 <i></i> 03</span>
+          <div class="slide-dots" role="group" aria-label="Choose a photograph">
+            <button type="button" data-slide="0" aria-label="Show photograph 1" aria-current="true"></button>
+            <button type="button" data-slide="1" aria-label="Show photograph 2"></button>
+            <button type="button" data-slide="2" aria-label="Show photograph 3"></button>
+          </div>
+          <button class="rotation-toggle" type="button" aria-label="Pause slideshow"><span aria-hidden="true">&#10074;&#10074;</span></button>
+          <button class="slide-arrow" data-step="1" aria-label="Next photograph">&#8594;</button>
         </div>
-        <button class="film-toggle" hidden>Pause film</button>
       </div>
     </section>
 
@@ -96,14 +100,13 @@
           <li>Freshly prepared sauces and house-ground spice blends</li>
           <li>No artificial colors or pre-mixed spice blends</li>
           <li>Dishes made from scratch with care and attention to detail</li>
-          <li>Organic ingredients whenever available</li>
         </ul>
         <p>Every dish reflects our commitment to quality, authenticity and the art of Indian cooking.</p>
       </div>
       <div class="still"><img src="assets/house/spice.webp" srcset="assets/house/spice-sm.webp 850w, assets/house/spice.webp 1122w" sizes="(max-width: 760px) 100vw, 48vw" loading="lazy" alt="A stone mortar and pestle surrounded by spices and curry leaves"></div>
     </section>
 
-    <section id="signature" class="signature wrap">
+    <section id="signature" class="signature wrap" hidden>
       <p class="eyebrow rule">From our kitchen</p>
       <h2>Signature Dishes</h2>
       <div class="plates">
@@ -127,7 +130,7 @@
       <p class="allergy">Please inform your server of any food allergies or dietary requirements before ordering.</p>
     </section>
 
-    <section id="experience" class="craft shadowed">
+    <section id="experience" class="craft shadowed" hidden>
       <div class="prose">
         <p class="eyebrow">The Art of Indian Cooking</p>
         <h2>Fire. Patience.<br><em>Tradition.</em></h2>
@@ -145,7 +148,7 @@
       <div class="craft-frame"><img src="assets/img/dining/craft.jpg" width="1182" height="1330" loading="lazy" alt="Steaming saffron biryani in a hammered copper handi"></div>
     </section>
 
-    <section class="gallery wrap" id="gallery">
+    <section class="gallery wrap" id="gallery" hidden>
       <div class="gallery-heading">
         <h2>Gallery</h2>
         <div class="pager">
@@ -172,49 +175,25 @@
       </dialog>
     </section>
 
-    <section id="reserve" class="booking shadowed">
+    <section id="reserve" class="booking shadowed" data-reservation-provider="toast-tables">
       <div class="reserve-intro">
         <p class="eyebrow">Reservations</p>
-        <h2>Reserve<br><em>a Table</em></h2>
-        <p>San Diego, California<br>Pacific Time</p>
+        <h2>Reserve a Table</h2>
+        <p>We look forward to welcoming you to Indus House. For table reservations, special occasions and group dining inquiries, please call us directly.</p>
+        <a class="button ivory reserve-call" href="tel:+18582552345;ext=2" data-reserve-call>Call to Reserve</a>
+        <p class="reserve-phone"><a href="tel:+18582552345;ext=2" data-reserve-call>858-255-2345 <span>extension 2</span></a></p>
       </div>
-        <div class="rsv-photo" aria-hidden="true">
-          <img src="assets/img/dining/reserve-dish-clean.jpg" alt="" width="1024" height="1536" loading="lazy" onerror="this.remove()">
-          <!-- Fog rising from the chicken (decorative). Image: assets/img/steam.webp -->
-          <div class="rsv-steam">
-            <i style="--x:51%;--y:52%;--w:26.5%;--k:0;--d:12.0s;--s:-1.0s;--sx:34%;--ty:215%;--r:40deg;--g:1.0;--o:0.52"></i>
-            <i style="--x:49%;--y:53%;--w:31.8%;--k:2;--d:14.0s;--s:-5.0s;--sx:-42%;--ty:235%;--r:-8deg;--g:0.9;--o:0.43"></i>
-            <i style="--x:54%;--y:51%;--w:24.4%;--k:1;--d:11.0s;--s:-8.0s;--sx:28%;--ty:205%;--r:75deg;--g:1.05;--o:0.49"></i>
-            <i style="--x:50%;--y:54%;--w:36%;--k:3;--d:15.0s;--s:-10.0s;--sx:-30%;--ty:250%;--r:10deg;--g:0.85;--o:0.38"></i>
-            <i style="--x:47%;--y:53%;--w:23.3%;--k:0;--d:10.0s;--s:-3.0s;--sx:-34%;--ty:190%;--r:-55deg;--g:1.1;--o:0.45"></i>
-            <i style="--x:53%;--y:52%;--w:29.7%;--k:2;--d:13.0s;--s:-12.0s;--sx:48%;--ty:225%;--r:6deg;--g:0.95;--o:0.38"></i>
-            <i style="--x:52%;--y:53%;--w:27.6%;--k:1;--d:12.5s;--s:-6.5s;--sx:-26%;--ty:210%;--r:-70deg;--g:1.0;--o:0.45"></i>
-          </div>
-        </div>
-      <form id="reserve-form" method="post" aria-label="Reserve a Table" aria-describedby="booking-note">
-        <p id="booking-note" class="wide">Online booking is currently unavailable.</p>
-        <label>Date<input name="date" type="date" min="2026-12-19" required></label>
-        <label>Guests<select name="guests" required><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></label>
-        <label>Time<select name="time" required><option value="">Select a date first</option></select></label>
-        <label>Occasion (optional)<select name="occasion">
-          <option value="">Select occasion</option><option>Birthday</option><option>Anniversary</option><option>Business dinner</option><option>Other</option>
-        </select></label>
-        <label class="wide">Name<input type="text" name="name" autocomplete="name" maxlength="100" required></label>
-        <label>Email<input type="email" name="email" autocomplete="email" maxlength="160" required></label>
-        <label>Phone<input type="tel" name="phone" autocomplete="tel" maxlength="25" pattern="[0-9+\(\) .\-]{7,25}" required></label>
-        <label class="wide">Dietary requirements (optional)<input name="dietary" maxlength="250"></label>
-        <label class="wide">Special requests (optional)<textarea name="requests" rows="2" maxlength="500"></textarea></label>
-        <button class="button ivory wide" type="submit" disabled>Reserve a Table</button>
-        <p class="wide" id="reserve-status" role="status" tabindex="-1"></p>
-      </form>
+      <div class="reservation-note"><p>Call Indus House</p><strong>858-255-2345</strong><span>Extension 2</span></div>
     </section>
 
     <section id="visit" class="visit spread wrap">
       <div class="prose">
         <p class="eyebrow">Visit Us</p>
         <h2>San Diego,<br><em>California</em></h2>
-        <p class="opening">Opening Saturday, December 19, 2026</p>
-        <a href="#reserve" class="text-link">Reserve a Table <span>→</span></a>
+        <p class="visit-address"><strong>Indus House</strong><br><a href="https://www.google.com/maps/search/?api=1&query=10765+Camino+Ruiz+San+Diego+CA+92126" target="_blank" rel="noopener">10765 Camino Ruiz<br>San Diego, CA 92126</a></p>
+        <p class="visit-phone"><a href="tel:+18582552345;ext=2" data-reserve-call>858-255-2345, extension 2</a></p>
+        <a class="button directions" href="https://www.google.com/maps/dir/?api=1&destination=10765+Camino+Ruiz+San+Diego+CA+92126" target="_blank" rel="noopener">Get Directions</a>
+        <a href="tel:+18582552345;ext=2" data-reserve-call class="text-link">Reserve a Table <span aria-hidden="true">&#8594;</span></a>
       </div>
       <img src="assets/house/threshold.webp" srcset="assets/house/threshold-sm.webp 850w, assets/house/threshold.webp 1536w" sizes="(max-width: 760px) 100vw, 48vw" loading="lazy" alt="The carved doors and brass sign at the entrance to Indus House">
     </section>
@@ -225,12 +204,17 @@
       <a href="index.html#story">Our Story</a>
       <a href="index.html#philosophy">Our Philosophy</a>
       <a href="menu.html">Menu</a>
-      <a href="index.html#experience">The Craft</a>
-      <a href="index.html#gallery">Gallery</a>
       <a href="index.html#visit">Visit Us</a>
-      <a href="index.html#reserve">Reservations</a>
+      <a href="tel:+18582552345;ext=2" data-reserve-call>Reservations</a>
     </nav>
     <div class="legal"><span>© <span data-year>2026</span> Indus House</span><a href="#top">Back to top ↑</a></div>
+    <div class="footer-contact"><p><strong>Indus House</strong> &middot; 10765 Camino Ruiz, San Diego, CA 92126</p><a href="tel:+18582552345;ext=2" data-reserve-call>858-255-2345, extension 2</a></div>
   </footer>
+  <dialog class="call-dialog" aria-labelledby="call-dialog-title">
+    <button class="close" type="button" aria-label="Close">&times;</button>
+    <p class="eyebrow">Reservations</p><h2 id="call-dialog-title">Call to Reserve</h2>
+    <p>For table reservations, special occasions and group dining inquiries:</p>
+    <p class="dialog-phone"><a href="tel:+18582552345;ext=2">858-255-2345</a><span>Extension 2</span></p>
+  </dialog>
 </body>
 </html>

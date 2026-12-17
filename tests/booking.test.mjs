@@ -90,12 +90,13 @@ async function serve(t,bookings) {
   t.after(()=>server.close());
   return 'http://127.0.0.1:'+server.address().port;
 }
-test('default preview rejects bookings and serves only public files', async t=>{
+test('phone reservations disable sample availability and serve only public files', async t=>{
   const host=await serve(t);
-  assert.equal((await (await fetch(host+'/api/availability')).json()).mode,'preview');
+  assert.equal((await fetch(host+'/api/availability')).status,404);
+  assert.equal((await fetch(host+'/reservations.js')).status,404);
   assert.equal((await fetch(host+'/api/reservations',{method:'POST'})).status,503);
   assert.equal((await fetch(host+'/booking.mjs')).status,404);
-  assert.equal((await fetch(host+'/output/pdf/indus-house-menu.pdf')).status,200);
+  assert.equal((await fetch(host+'/output/pdf/indus-house-menu.pdf')).headers.get('content-type'),'application/pdf');
 });
 test('simultaneous reservations cannot overbook the last two seats',async t=>{
   const {bookings:b,sent}=fixture(t);
