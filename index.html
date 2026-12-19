@@ -9,8 +9,10 @@
   <meta property="og:title" content="Indus House | Contemporary Indian Dining">
   <meta property="og:description" content="Indian fine dining in the heart of San Diego.">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="assets/house/dining-room.webp">
+  <meta property="og:image" content="assets/house/hero-wide.webp">
   <link rel="icon" href="assets/logo-emblem.png">
+  <link rel="preload" as="image" href="assets/house/hero-portrait.webp" media="(max-width: 760px), (orientation: portrait)" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/house/hero-wide.webp" media="(min-width: 761px) and (orientation: landscape)" fetchpriority="high">
   <link rel="stylesheet" href="site.css">
   <script src="site.js" defer></script>
   <script src="vendor/locomotive-scroll.min.js" defer></script>
@@ -19,7 +21,7 @@
     {"@context":"https://schema.org","@type":"Restaurant","name":"Indus House",
      "description":"Contemporary Indian dining in San Diego","servesCuisine":"Indian",
      "telephone":"+1-858-255-2345","address":{"@type":"PostalAddress","streetAddress":"10765 Camino Ruiz","addressLocality":"San Diego","addressRegion":"CA","postalCode":"92126","addressCountry":"US"},
-     "image":"assets/house/dining-room.webp","hasMenu":"menu.html"}
+     "image":"assets/house/hero-wide.webp","hasMenu":"menu.html"}
   </script>
 </head>
 <body id="top">
@@ -39,20 +41,19 @@
     <a class="compact-book" href="tel:+18582552345;ext=2" data-reserve-call>Reserve</a>
   </header>
   <main id="content">
-    <section class="hero" aria-labelledby="headline" aria-roledescription="carousel" aria-label="Indus House dining photography">
-      <div class="scenes" aria-hidden="true">
-        <img class="current" src="assets/house/dining-room.webp" width="1774" height="887" fetchpriority="high" alt="">
-        <img data-src="assets/house/table.webp" alt="">
-        <img data-src="assets/house/chef.webp" alt="">
-      </div>
+    <section class="hero" aria-labelledby="headline">
+      <picture class="hero-image">
+        <source media="(max-width: 760px), (orientation: portrait)" srcset="assets/house/hero-portrait.webp" width="941" height="1672">
+        <img src="assets/house/hero-wide.webp" width="1672" height="941" fetchpriority="high" alt="The Indus House dining room, with green banquettes, candlelit tables, arched peacock murals and pastel chandeliers">
+      </picture>
       <div class="intro">
         <div class="hero-title">
+          <p class="opening-banner" role="note" data-opening-ends="2026-12-19T18:00:00-08:00">Soft Opening &ndash; Saturday, December 19, 2026 at 6 PM</p>
           <p class="eyebrow rule">Contemporary Indian Dining</p>
           <h1 id="headline">Rooted in tradition.<br><em>Refined for today.</em></h1>
         </div>
         <div class="hero-detail">
           <p class="lede">Celebrate India's rich culinary heritage with authentic flavors and contemporary artistry, served with warmth in San Diego.</p>
-          <p class="opening-banner" data-opening-date="2026-12-19">Opening Saturday, December 19, 2026</p>
           <div class="actions">
             <a class="button ivory" href="tel:+18582552345;ext=2" data-reserve-call>Reserve a Table <span aria-hidden="true">&#8594;</span></a>
             <a class="button outline" href="menu.html">Explore the Menu</a>
@@ -62,17 +63,6 @@
       <div class="hero-bar">
         <a href="#visit" class="place">San Diego, California</a>
         <a class="down" href="#story" aria-label="Continue to our story"></a>
-        <div class="pager" role="group" aria-label="Dining photograph controls">
-          <button class="slide-arrow" data-step="-1" aria-label="Previous photograph">&#8592;</button>
-          <span class="counter" aria-live="polite" aria-atomic="true">01 <i></i> 03</span>
-          <div class="slide-dots" role="group" aria-label="Choose a photograph">
-            <button type="button" data-slide="0" aria-label="Show photograph 1" aria-current="true"></button>
-            <button type="button" data-slide="1" aria-label="Show photograph 2"></button>
-            <button type="button" data-slide="2" aria-label="Show photograph 3"></button>
-          </div>
-          <button class="rotation-toggle" type="button" aria-label="Pause slideshow"><span aria-hidden="true">&#10074;&#10074;</span></button>
-          <button class="slide-arrow" data-step="1" aria-label="Next photograph">&#8594;</button>
-        </div>
       </div>
     </section>
 
@@ -195,7 +185,7 @@
         <a class="button directions" href="https://www.google.com/maps/dir/?api=1&destination=10765+Camino+Ruiz+San+Diego+CA+92126" target="_blank" rel="noopener">Get Directions</a>
         <a href="tel:+18582552345;ext=2" data-reserve-call class="text-link">Reserve a Table <span aria-hidden="true">&#8594;</span></a>
       </div>
-      <img src="assets/house/threshold.webp" srcset="assets/house/threshold-sm.webp 850w, assets/house/threshold.webp 1536w" sizes="(max-width: 760px) 100vw, 48vw" loading="lazy" alt="The carved doors and brass sign at the entrance to Indus House">
+      <img src="assets/house/entrance.webp" width="1536" height="1024" loading="lazy" alt="The arched entrance to Indus House, with carved screens either side and the illuminated Indus House sign above">
     </section>
   </main>
   <footer>

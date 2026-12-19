@@ -24,7 +24,10 @@ try {
         return {overflow:document.documentElement.scrollWidth > innerWidth,nav,allCallsUseTel,hiddenSections,
           brandColors:getComputedStyle(document.documentElement).getPropertyValue('--burgundy').trim()==='#702833',
           menuPreview:/Menu preview/i.test(document.body.innerText),hasOnlineForm:!!document.querySelector('form'),
-          slideCount:document.querySelectorAll('.slide-dots [data-slide]').length,hasRotationToggle:!!document.querySelector('.rotation-toggle'),
+          hasSlider:!!document.querySelector('.scenes,.slide-dots,.rotation-toggle,.counter'),
+          heroSrc:document.querySelector('.hero-image img')?.currentSrc.split('/').pop(),
+          banner:(()=>{const b=document.querySelector('.opening-banner');if(!b)return null;const r=b.getBoundingClientRect(),s=getComputedStyle(b);return {text:b.innerText.replace(/\s+/g,' ').trim(),visible:!b.hidden&&s.display!=='none'&&r.width>0&&r.right<=innerWidth&&r.left>=0&&r.top>=0&&r.bottom<=innerHeight,fontSize:parseFloat(s.fontSize)};})(),
+          entrance:document.querySelector('#visit img')?.currentSrc.split('/').pop(),
           dishCount:document.querySelectorAll('.dish-grid article').length,hasPdfLink:!!document.querySelector('a[download][href*="indus-house-menu.pdf"]'),
           hasAllergyNotice:document.body.innerText.includes('Cross-contact is possible.'),
           phoneVisible:document.body.innerText.includes('858-255-2345'),
@@ -49,8 +52,12 @@ try {
       if (!path) {
         assert.equal(state.hiddenSections,true);
         assert.equal(state.hasDirections,true);
-        assert.equal(state.slideCount,3);
-        assert.equal(state.hasRotationToggle,true);
+        assert.equal(state.hasSlider,false);
+        assert.equal(state.heroSrc,(width<=760||height>width)?'hero-portrait.webp':'hero-wide.webp');
+        assert.equal(state.entrance,'entrance.webp');
+        assert.equal(state.banner.text.toUpperCase(),'SOFT OPENING \u2013 SATURDAY, DECEMBER 19, 2026 AT 6 PM');
+        assert.equal(state.banner.visible,true,`${width}px opening banner is not fully visible in the first screen`);
+        assert.ok(state.banner.fontSize>=12,`${width}px opening banner text is too small`);
         if(width>=1024){
           await page.locator('.reserve-call').click();
           assert.equal(await page.locator('.call-dialog').evaluate(dialog=>dialog.open),true);
@@ -63,25 +70,15 @@ try {
     }
     console.log(`${width}px passed`);
   }
-  const slider = await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'no-preference'});
-  await slider.goto(base);
-  await slider.mouse.move(500,500);
-  await slider.waitForFunction(()=>document.querySelector('.counter').textContent.trim().startsWith('02'),null,{timeout:9000});
-  assert.equal(await slider.locator('.slide-dots [data-slide="1"]').getAttribute('aria-current'),'true');
-  await slider.locator('.slide-dots [data-slide="0"]').click();
-  await slider.waitForFunction(()=>document.querySelector('.counter').textContent.trim().startsWith('01'));
-  await slider.locator('.slide-dots [data-slide="0"]').press('ArrowRight');
-  await slider.waitForFunction(()=>document.querySelector('.counter').textContent.trim().startsWith('02'));
-  await slider.locator('.rotation-toggle').click();
-  assert.equal(await slider.locator('.rotation-toggle').getAttribute('aria-label'),'Play slideshow');
-  await slider.locator('.rotation-toggle').click();
-  assert.equal(await slider.locator('.rotation-toggle').getAttribute('aria-label'),'Pause slideshow');
-  await slider.locator('.hero-bar [data-step="1"]').click();
-  await slider.waitForFunction(()=>document.querySelector('.counter').textContent.trim().startsWith('03'));
-  await slider.close();
+  // After the opening time the announcement removes itself.
+  const later = await browser.newPage({viewport:{width:1440,height:900}});
+  await later.clock.install({time:new Date('2026-12-19T18:00:01-08:00')});
+  await later.goto(base);
+  assert.equal(await later.locator('.opening-banner').isHidden(),true);
+  await later.close();
   assert.deepEqual(errors,[]);
 } finally {
   await browser.close();
   server.close();
 }
-console.log('Navigation, hidden sections, phone reservations, directions, menu disclaimer and responsive layouts passed.');
+console.log('Navigation, single hero image, opening banner, hidden sections, phone reservations, directions, menu disclaimer and responsive layouts passed.');

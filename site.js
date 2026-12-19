@@ -25,13 +25,10 @@
     $('.close', callDialog).addEventListener('click', () => callDialog.close());
     callDialog.addEventListener('click', event => { if (event.target === callDialog) callDialog.close(); });
   }
-  const opening = $('[data-opening-date]');
-  if (opening) {
-    const sanDiegoToday = new Intl.DateTimeFormat('sv-SE', {
-      timeZone:'America/Los_Angeles', year:'numeric', month:'2-digit', day:'2-digit'
-    }).format(new Date());
-    if (sanDiegoToday >= opening.dataset.openingDate) opening.hidden = true;
-  }
+  // Soft-opening announcement: hides itself once the opening time (San Diego) has passed.
+  // After launch, also delete the .opening-banner paragraph from index.html.
+  const opening = $('[data-opening-ends]');
+  if (opening && Date.now() >= Date.parse(opening.dataset.openingEnds)) opening.hidden = true;
   if (!$('.hero')) return;
 
   function trackSection() {
@@ -53,87 +50,11 @@
   trackSection();
   updateMast();
 
-  const scenes = [...document.querySelectorAll('.scenes img')];
-  let scene = 0;
-  let desiredScene = 0;
-  let changeId = 0;
-  let autoplay = 0;
-  let paused = reduced;
-  const counter = $('.counter');
-  const slideDots = [...document.querySelectorAll('.slide-dots [data-slide]')];
-  const rotationToggle = $('.rotation-toggle');
-  const updateRotationToggle = () => {
-    rotationToggle.setAttribute('aria-label', paused ? 'Play slideshow' : 'Pause slideshow');
-    $('span', rotationToggle).innerHTML = paused ? '&#9654;' : '&#10074;&#10074;';
-    rotationToggle.classList.toggle('is-paused', paused);
-  };
-  updateRotationToggle();
   function stepper(container, callback) {
     container.querySelectorAll('[data-step]').forEach(button => {
       button.onclick = () => callback(Number(button.dataset.step));
     });
   }
-  async function showScene(step) {
-    const target = (desiredScene + step + scenes.length) % scenes.length;
-    desiredScene = target;
-    const next = scenes[target];
-    const request = ++changeId;
-    if (!next.getAttribute('src')) next.src = next.dataset.src;
-    try { await next.decode(); } catch { if (request === changeId) desiredScene = scene; return; }
-    if (request !== changeId) return;
-    scene = target;
-    for (const img of scenes) img.classList.toggle('current', img === next);
-    slideDots.forEach((dot, index) => {
-      if (index === scene) dot.setAttribute('aria-current','true');
-      else dot.removeAttribute('aria-current');
-    });
-    counter.firstChild.textContent = String(scene + 1).padStart(2,'0') + ' ';
-  }
-  function scheduleAutoplay() {
-    clearTimeout(autoplay);
-    if (paused || document.hidden) return;
-    autoplay = setTimeout(async () => {
-      await showScene(1);
-      scheduleAutoplay();
-    }, 6500);
-  }
-  stepper($('.hero-bar'), async step => {
-    clearTimeout(autoplay);
-    await showScene(step);
-    scheduleAutoplay();
-  });
-  slideDots.forEach(dot => dot.addEventListener('click', async () => {
-    const target = Number(dot.dataset.slide);
-    clearTimeout(autoplay);
-    await showScene((target - desiredScene + scenes.length) % scenes.length);
-    scheduleAutoplay();
-  }));
-  rotationToggle.addEventListener('click', () => {
-    paused = !paused;
-    updateRotationToggle();
-    scheduleAutoplay();
-  });
-  hero.addEventListener('keydown', event => {
-    if (event.altKey || event.ctrlKey || event.metaKey) return;
-    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-      event.preventDefault();
-      clearTimeout(autoplay);
-      showScene(event.key === 'ArrowRight' ? 1 : -1).then(scheduleAutoplay);
-    }
-  });
-  let touchStart = null;
-  hero.addEventListener('pointerdown', event => { if (event.pointerType === 'touch') touchStart = event.clientX; }, {passive:true});
-  hero.addEventListener('pointerup', event => {
-    if (touchStart === null) return;
-    const distance = event.clientX - touchStart;
-    touchStart = null;
-    if (Math.abs(distance) > 48) {
-      clearTimeout(autoplay);
-      showScene(distance < 0 ? 1 : -1).then(scheduleAutoplay);
-    }
-  }, {passive:true});
-  document.addEventListener('visibilitychange', scheduleAutoplay);
-  scheduleAutoplay();
 
   const strip = $('.strip');
   const views = [...strip.children];
